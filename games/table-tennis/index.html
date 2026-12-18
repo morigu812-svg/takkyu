@@ -215,7 +215,9 @@
 .pinPop{position:absolute;z-index:4;left:12px;display:flex;align-items:center;pointer-events:none;font:700 11px system-ui;color:white}
 .pinPop svg{width:clamp(48px,9vmin,78px);filter:drop-shadow(0 3px 3px #02143199)}
 .pinPop span{background:#041632dc;padding:5px 7px;border-radius:8px}
-#theirPin{top:74px}#myPin{bottom:44px;left:65px}
+#theirPin{top:0;left:0;transform:translate(-33%,-100%);will-change:top,left}
+#theirPin span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+#theirPin svg{width:clamp(48px,10vmin,86px)}#myPin{bottom:44px;left:65px}
 
 .lobbyTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #menu #onlineView #pinEdit{padding:6px 12px;color:#87fff3;font-size:13px;flex:none}
@@ -275,7 +277,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 import * as P from './physics.mjs?v=12';
 import * as CPU from './cpu.mjs?v=3';
 import {createPointFx} from './point-fx.mjs?v=1';
-import {makePlayers} from './athletes.mjs?v=3';
+import {makePlayers} from './athletes.mjs?v=4';
 const pointFx=createPointFx();
 const $=id=>document.getElementById(id), court=$('court'), scene=new T.Scene();scene.background=new T.Color(0x101936);scene.fog=new T.Fog(0x101936,19,42);
 const camera=new T.PerspectiveCamera(43,1,.05,50);camera.position.set(0,1.95,4.55);camera.lookAt(0,.28,.15);
@@ -1089,7 +1091,12 @@ const reactionStrip='data:image/webp;base64,UklGRsZWAABXRUJQVlA4WAoAAAAQAAAAPwIA
 function pinIcon(i){
  if(i>=18)return `<svg viewBox="0 0 64 64" overflow="hidden" aria-hidden="true"><image x="${(18-i)*64}" y="0" width="192" height="64" href="${reactionStrip}"/></svg>`;
  const [,color,face]=pinFaces[i];
- return `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#141733" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="33" r="28" fill="white" stroke="white" stroke-width="5"/><circle cx="32" cy="33" r="27" fill="${color}"/><path stroke="white" opacity=".7" d="M14 19q6-8 16-8"/><path stroke="#211443" opacity=".23" stroke-width="5" d="M15 47q19 17 36-4"/><g data-face="">${face}</g></svg>`;
+ return `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#141733" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#05070c" stroke="#05070c" stroke-width="2.6" d="M16 16H48Q61 16 61 29V40Q61 52 48 52H25L15 60V52Q3 51 3 40V29Q3 16 16 16Z"/>
+ <path fill="white" stroke="#05070c" stroke-width="1.4" d="M16 13H48Q61 13 61 26V38Q61 50 48 50H24L15 57V50Q3 49 3 38V26Q3 13 16 13Z"/>
+ <circle cx="32" cy="27" r="17.5" fill="#000" opacity=".32" stroke="none"/>
+ <g transform="translate(11.52 3) scale(.64)" stroke="#080b12">
+ <circle cx="32" cy="33" r="27" fill="${color}"/><path stroke="white" opacity=".7" d="M14 19q6-8 16-8"/><path stroke="#211443" opacity=".23" stroke-width="5" d="M15 47q19 17 36-4"/><g data-face="">${face}</g></g></svg>`;
 }
 // Each reaction animates its own SVG parts. No timers or network frames.
 function animatePin(container,id){
@@ -1178,8 +1185,23 @@ function resetPins(show){
  pinDock.hidden=!show;pinMenu(false);clearTimeout(pinCooldown);pinToggle.disabled=false;
  for(const id of ['myPin','theirPin']){clearTimeout(pinTimers[id]);$(id).hidden=true}
 }
+const headPinPosition=new T.Vector3(),theirPin=$('theirPin');
+let pinSide=0;
+function placeHeadPin(head){
+ if(theirPin.hidden||!head||!onlineActive||replaying)return;
+ head.localToWorld(headPinPosition.set(0,.22,0)).project(camera);
+ const w=court.clientWidth,h=court.clientHeight,size=clamp(Math.min(w,h)*.10,48,86);
+ const x=(1+headPinPosition.x)*w/2,y=(1-headPinPosition.y)*h/2;
+ // Keep the tail above the hair. Offset beside the score if headroom is tight.
+ if(!pinSide)pinSide=x<w/2?-1:1;
+ const offset=clamp((size+78-y)/size,0,1)*clamp((size+65-Math.abs(x-w/2))/size,0,1);
+ const anchor=x+pinSide*offset*size*.78;
+ theirPin.style.left=clamp(anchor,size*.35,w-size*.69)+'px';
+ theirPin.style.top=clamp(y,size+3,h-6)+'px';
+}
 function popPin(i,mine){
  if(!onlineActive||replaying||!Number.isInteger(i)||!pinFaces[i])return;
+ if(!mine)pinSide=0;
  const id=mine?'myPin':'theirPin',el=$(id);
  el.innerHTML=pinIcon(i)+'<span>'+(mine?'自分':'相手')+'・'+pinFaces[i][0]+'</span>';
  el.hidden=false;animatePin(el,i);clearTimeout(pinTimers[id]);pinTimers[id]=setTimeout(()=>el.hidden=true,2000);
@@ -1719,9 +1741,10 @@ if(active&&!replaying&&!feedPaused&&rawMs>4&&rawMs<150){
  try{
   drawHitLines();
   aimGrip(player,0);aimGrip(cpu,1);
-  updatePlayers(player,cpu,replaying?replayBall.position:visualBall,camera,renderer,dt,now,active,replaying,
+  const opponentHead=updatePlayers(player,cpu,replaying?replayBall.position:visualBall,camera,renderer,dt,now,active,replaying,
     replaying?replayStroke.path:liveTrail,replaying?replayStroke.time:clock-(liveTrail?.started??clock),
     replaying?replayStroke.index:(liveTrail?.count??0)-2);
+  placeHeadPin(opponentHead);
   renderer.render(scene,camera);
  }finally{
   cpu.position.copy(physicalBatPos);cpu.quaternion.copy(physicalBatQ);

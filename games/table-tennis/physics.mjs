@@ -15,7 +15,7 @@ export function solveServe(x,y,z,sx,sy,side){
  const oldY=Y,oldZ=Z;const fx=B*W*.022,fy=-A*W*.022,fz=(A*V-B*U)*.022;
  U+=fx*dt;V+=(fy-9.8)*dt;W+=fz*dt;X+=U*dt;Y+=V*dt;Z+=W*dt;A*=Math.exp(-dt*.12);B*=Math.exp(-dt*.12);
  if(oldZ*Z<=0&&oldZ!==Z){netY=oldY+(Y-oldY)*oldZ/(oldZ-Z);if(netY<.225)break}
- if(oldY>=.035&&Y<.035){if(Math.abs(X)>.68||Math.abs(Z)>1.30||Math.sign(Z)!==(n===0?-dir:dir))break;n++;if(n===1)first=Z;else landing=Z;Y=.035;V=-V*.75;W+=Math.sign(W)*clamp(A*Math.sign(W)*.022,-.65,.65);U+=B*Math.sign(W)*.012;if(n===2){apex=.035+V*V/19.6;const target=side===1?.70:.58;if(netY>.225&&apex>=.17&&apex<=.55){const cost=Math.abs(Math.abs(landing)-target)*2+Math.abs(Math.abs(first)-.62)*.6+Math.abs(apex-.29)*3+Math.abs(X)*.8+Math.abs(speed-3.5)*.12;if(!best||cost<best.cost)best={speed,vy,cost,landing,apex,netY}}break}}
+ if(oldY>=.035&&Y<.035){if(Math.abs(X)>.68||Math.abs(Z)>1.30||Math.sign(Z)!==(n===0?-dir:dir))break;n++;if(n===1)first=Z;else landing=Z;Y=.035;V=-V*.75;W+=Math.sign(W)*clamp(A*Math.sign(W)*.022,-.65,.65);U+=B*Math.sign(W)*.012;if(n===2){apex=.035+V*V/19.6;const target=side===1?.80:.68;if(netY>.225&&apex>=.17&&apex<=.55){const cost=Math.abs(Math.abs(landing)-target)*2+Math.abs(Math.abs(first)-.62)*.6+Math.abs(apex-.29)*3+Math.abs(X)*.8+Math.abs(speed-3.7)*.12;if(!best||cost<best.cost)best={speed,vy,cost,landing,apex,netY}}break}}
  if(Y<-.3||Math.abs(Z)>2.3)break;
  }
  }return best;

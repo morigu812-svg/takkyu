@@ -20,7 +20,12 @@ export function solveServe(x,y,z,sx,sy,side){
  }
  }return best;
 }
-export function solveReturn(x,y,z,sx,sy,dir,destX,depth,wantedSpeed,chance=false){
+// metres per second, measured along the full 3D path
+export const ONLINE_LIMIT=30/3.6-1e-10; // Allow for floating-point rounding.
+export function capOnline(v){
+ if(v.lengthSq()>ONLINE_LIMIT*ONLINE_LIMIT)v.setLength(ONLINE_LIMIT);
+}
+export function solveReturn(x,y,z,sx,sy,dir,destX,depth,wantedSpeed,chance=false,maxSpeed=Infinity){
  const dt=1/(240*Math.max(1,Math.min(8,Math.ceil(wantedSpeed/6)))),decay=Math.exp(-dt*.12);
  function advance(q,u,n,gravity,record=false){
   let A=sx,B=sy,net=NaN,peak=q[1];
@@ -43,7 +48,9 @@ export function solveReturn(x,y,z,sx,sy,dir,destX,depth,wantedSpeed,chance=false
   const rhs=[destX-g[0],.035-g[1],dir*depth-g[2]],det=dot(cols[0],cross(cols[1],cols[2]));if(Math.abs(det)<1e-8)continue;
   const u=[dot(rhs,cross(cols[1],cols[2]))/det,dot(cols[0],cross(rhs,cols[2]))/det,dot(cols[0],cross(cols[1],rhs))/det];
   if(u[2]*dir<.65||Math.abs(u[0])>Math.max(5,wantedSpeed*.8)||u[1]>4.8)continue;
+  if(maxSpeed!==Infinity&&dot(u,u)>maxSpeed*maxSpeed)continue;
   const trial=advance([x,y,z],u.slice(),n,9.8,true);if(!trial||!Number.isFinite(trial.net)||trial.net<.245||trial.u[1]>=0)continue;
+  if(maxSpeed!==Infinity&&dot(trial.u,trial.u)>maxSpeed*maxSpeed)continue;
   const apex=.035+Math.pow(trial.u[1]*.75,2)/19.6;
   if(chance&&(apex<.43||apex>.66))continue;const cost=Math.abs(Math.abs(u[2])-wantedSpeed)*.65+Math.abs(trial.net-.31)*2+(chance?Math.abs(apex-.53)*12:Math.max(0,apex-.48)*5+Math.max(0,trial.peak-.65)*4);
   if(!best||cost<best.cost)best={u,cost,net:trial.net,apex,landing:trial.q,verticalAcceleration:-sx*u[2]*.022-9.8};
@@ -94,7 +101,7 @@ export function serveShot(p,v,spin,side,desiredSpin=null){
  for(const scale of [1,.65,.3,0]){best=solveServe(p.x,p.y,p.z,sx*scale,sy*scale,side);if(best){spin.set(sx*scale,sy*scale,0);break}}
  if(best)v.set(0,best.vy,dir*best.speed);else{v.set(0,-.3,dir*3.5);spin.set(0,0,0)}
 }
-export function playerStroke(p,v,spin,velocity,serve=false,chanceBall=false){
+export function playerStroke(p,v,spin,velocity,serve=false,chanceBall=false,online=false){
  // Always in the human player's own coordinates, facing negative Z.
  const dir=-1,smash=!serve&&(chanceBall||(p.y>=.40&&Math.max(0,-velocity.z)>3.5));
  const dx=clamp(velocity.x,-4,4),dy=clamp(velocity.y,-4,4),forward=Math.max(0,-velocity.z),effort=clamp((forward+Math.abs(velocity.x)*.12)/4,0,1);
@@ -118,20 +125,23 @@ export function playerStroke(p,v,spin,velocity,serve=false,chanceBall=false){
  if(top<-.12&&escape<.25){speed*=1-.28*clamp(-top/2,0,1);depth=Math.max(.32,depth-.18*clamp(-top/2,0,1))}
  if(top>.12&&escape<.25)speed+=.35*clamp(top/2,0,1);
  if(speed>8&&forward>4&&escape<.25){depth=Math.max(depth,1.17);spin.x=dir*Math.max(Math.abs(spin.x),45+forward*8);}
- let result=solveReturn(p.x,p.y,p.z,spin.x,spin.y,dir,destination,depth,speed);
- if(!smash&&forward>3&&escape<.25&&(!result||Math.abs(result.u[2])<speed*.85)){const stronger=dir*Math.max(Math.abs(spin.x),speed*9);const q=solveReturn(p.x,p.y,p.z,stronger,spin.y,dir,destination,depth,speed);if(q&&(!result||Math.abs(q.u[2]-dir*speed)<Math.abs(result.u[2]-dir*speed))){spin.x=stronger;result=q}}
- if(!result){for(const scale of [.7,.4,0]){result=solveReturn(p.x,p.y,p.z,spin.x*scale,spin.y*scale,dir,destination,Math.min(depth,.85),speed);if(result){spin.multiplyScalar(scale);break}}}
+ const maxSpeed=online?ONLINE_LIMIT:Infinity;
+ speed=Math.min(speed,maxSpeed);
+ let result=solveReturn(p.x,p.y,p.z,spin.x,spin.y,dir,destination,depth,speed,false,maxSpeed);
+ if(!smash&&forward>3&&escape<.25&&(!result||Math.abs(result.u[2])<speed*.85)){const stronger=dir*Math.max(Math.abs(spin.x),speed*9);const q=solveReturn(p.x,p.y,p.z,stronger,spin.y,dir,destination,depth,speed,false,maxSpeed);if(q&&(!result||Math.abs(q.u[2]-dir*speed)<Math.abs(result.u[2]-dir*speed))){spin.x=stronger;result=q}}
+ if(!result){for(const scale of [.7,.4,0]){result=solveReturn(p.x,p.y,p.z,spin.x*scale,spin.y*scale,dir,destination,Math.min(depth,.85),speed,false,maxSpeed);if(result){spin.multiplyScalar(scale);break}}}
  if(result)v.set(...result.u);else{const t=Math.max(.45,(Math.abs(p.z)+depth)/3);v.set((destination-p.x)/t,(.035-p.y+4.9*t*t)/t,dir*(Math.abs(p.z)+depth)/t)}
  }
+ if(online)capOnline(v);
  return {dx,dy,dominantSide,escape,smash};
 }
-export function advanceFlight(p,v,spin,dt){
+export function advanceFlight(p,v,spin,dt,online=false){
  // Same arithmetic, order and decay as the original normal game.
  const x=spin.y*v.z-spin.z*v.y,y=spin.z*v.x-spin.x*v.z,z=spin.x*v.y-spin.y*v.x;
- v.x+=x*.022*dt;v.y+=y*.022*dt;v.z+=z*.022*dt;v.y-=9.8*dt;p.addScaledVector(v,dt);spin.multiplyScalar(Math.exp(-dt*.12));
+ v.x+=x*.022*dt;v.y+=y*.022*dt;v.z+=z*.022*dt;v.y-=9.8*dt;if(online)capOnline(v);p.addScaledVector(v,dt);spin.multiplyScalar(Math.exp(-dt*.12));
 }
-export function bounceVelocity(v,spin){
- v.y=-v.y*TABLE_RESTITUTION;v.z+=Math.sign(v.z)*clamp(spin.x*Math.sign(v.z)*.022,-.65,.65);v.x+=spin.y*Math.sign(v.z)*.012;
+export function bounceVelocity(v,spin,online=false){
+ v.y=-v.y*TABLE_RESTITUTION;v.z+=Math.sign(v.z)*clamp(spin.x*Math.sign(v.z)*.022,-.65,.65);v.x+=spin.y*Math.sign(v.z)*.012;if(online)capOnline(v);
 }
 export function tableContact(old,p,v){return old.y>=.035&&p.y<.035&&v.y<0&&Math.abs(p.x)<=.782&&Math.abs(p.z)<=1.39;}
 export function netImpact(old,p,v,spin){
@@ -220,7 +230,7 @@ export function humanPaddleStep(T,bat,target,p,v,phase,incoming,bounces,serving,
 // Trace an entire unobstructed flight from the same exact hit state used by the browser.
 // Samples are pre-contact (before the net/table tests), just like step() in the game.
 // The referee uses this path to validate the receiving player's real local hit.
-export function traceFlight(T,origin){
+export function traceFlight(T,origin,online=false){
  const p=new T.Vector3(...origin.p),v=new T.Vector3(...origin.v),spin=new T.Vector3(...origin.spin),old=new T.Vector3();
  let bounces=0,netTouched=false,phase='flight',time=0;
  const net={netRecovery:0,netRoll:0},samples=[];let terminal=null;
@@ -229,7 +239,7 @@ export function traceFlight(T,origin){
   for(let k=0;k<n&&!terminal;k++){
    time+=dt;
    if(phase==='netfall'){if(netFall(p,v,dt,net))terminal={time,winner:1-origin.last,reason:'ネット',letPoint:false};continue}
-   old.copy(p);advanceFlight(p,v,spin,dt);
+   old.copy(p);advanceFlight(p,v,spin,dt,online);
    samples.push({time,p:p.toArray(),old:old.toArray(),v:v.toArray(),spin:spin.toArray(),bounces});
    const impact=netImpact(old,p,v,spin);
    if(impact){netTouched=true;if(impact==='fall'){phase='netfall';net.netRecovery=net.netRoll=0;continue}}
@@ -237,7 +247,7 @@ export function traceFlight(T,origin){
     const side=p.z>0?0:1,expected=origin.serve&&bounces===0?origin.last:1-origin.last;
     if(bounces>=(origin.serve?2:1)){terminal={time,winner:origin.last,reason:'2バウンド',letPoint:false};break}
     if(side!==expected){terminal={time,winner:1-origin.last,reason:netTouched?'ネット':'アウト',letPoint:false};break}
-    bounces++;p.y=.035;bounceVelocity(v,spin);
+    bounces++;p.y=.035;bounceVelocity(v,spin,online);
     if(origin.serve&&bounces===2&&netTouched){terminal={time,winner:0,reason:'レット・やり直し',letPoint:true};break}
    }
    if(outOfBounds(p)){const legal=bounces>=(origin.serve?2:1);terminal={time,winner:legal?origin.last:1-origin.last,reason:legal?'返球ミス':'アウト',letPoint:false};}

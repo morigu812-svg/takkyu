@@ -148,7 +148,18 @@
 #resultDetail{color:#cdf8ff}
 @media(max-width:540px){#hud{left:6px;right:6px}#hud #back{padding:5px 9px;font-size:13px;flex:none}#modeLabel:not(:empty){max-width:32%;padding:5px}#score:not(:empty){font-size:clamp(16px,5vw,24px);padding-inline:13px}}
 #rearCue{position:absolute;bottom:5px;transform:translateX(-50%);pointer-events:none;color:#66fff7;background:#06182de0;border-top:2px solid currentColor;padding:2px 8px;border-radius:5px;font:bold 14px system-ui}
-</style><div id="court"></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><button id="back">設定</button><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
+
+#matchTools{display:flex;align-items:center;gap:6px;flex:none}
+#matchTools #back{margin:0;padding:6px 10px}
+#hitSwitchLabel{pointer-events:auto;touch-action:manipulation;cursor:pointer;display:flex;align-items:center;gap:7px;height:44px;margin:0;padding:0 9px;background:#08152dea;border:1px solid #426586;border-radius:12px;color:#f5faff;font:600 12px/1 system-ui;white-space:nowrap;box-sizing:border-box}
+#hitSwitch{appearance:none;-webkit-appearance:none;position:relative;display:block;width:46px;height:28px;padding:0;margin:0;border:0;border-radius:20px;background:#575965;cursor:pointer;transition:background .18s}
+#hitSwitch:before{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 1px 4px #0006;transition:transform .18s}
+#hitSwitch:checked{background:#34c759}
+#hitSwitch:checked:before{transform:translateX(18px)}
+#hitSwitch:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+@media(max-width:600px){#matchTools{gap:4px}#hitSwitchLabel{flex-direction:column;justify-content:center;gap:2px;padding:0 5px;font-size:10px}#hitSwitch{width:40px;height:24px}#hitSwitch:before{width:20px;height:20px}#hitSwitch:checked:before{transform:translateX(16px)}}
+@media(prefers-reduced-motion:reduce){#hitSwitch,#hitSwitch:before{transition:none}}
+</style><div id="court"></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
   <header class="menuHero"><button type="button" id="menuBack" hidden aria-label="メニューに戻る">‹ メニュー</button><button type="button" id="onlineCancel" hidden aria-label="オンラインを閉じる">‹ メニュー</button><h1 id="menuHeading">卓球</h1><svg class="courtArt" aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid meet">
 <defs>
@@ -380,6 +391,7 @@ function lowReceiveStance(){if(phase!=='flight'||last!==1||v.z<=0||bounces<(serv
 function serveVelocity(side,desiredSpin=null){P.serveShot(p,v,spin,side,desiredSpin)}
 let netRecovery=0,netRoll=0,machineHits=0;function clearResult(){ $("resultNext").hidden=true; $('result').hidden=true;$('resultBack').hidden=true;pointFx.hide();}
 function dismissPoint(e){
+ if($('hitSwitchLabel').contains(e.target))return;
  if(!pointFx.hide())return;
  crowdStart=-Infinity;
  window.MiniQuality?.clearEffects?.();
@@ -687,9 +699,16 @@ function adaptiveProfile(random){const all=weaknessWeights();let r=random()*all.
 function renderWeakness(){const top=weaknessWeights().filter(x=>x.n>=2).sort((a,b)=>b.weight-a.weight)[0];$("weakInfo").textContent=top?"重点："+top.type+"・"+top.lane+"（ミス "+top.miss+"/"+top.n+"）":"苦手克服AI：返球結果を学習中"}
 let replaying=false,replayElapsed=0,replayPaths=[],replayCameraBackup=null;
 // Collision overlays use simulation poses, before the visual swing is applied.
-const hitView=$('hitView');
+const hitView=$('hitView'),hitSwitch=$('hitSwitch');
 try{hitView.value=localStorage.getItem('takkyu.hitView')==='on'?'on':'off'}catch{}
-hitView.onchange=()=>{try{localStorage.setItem('takkyu.hitView',hitView.value)}catch{}};
+hitSwitch.checked=hitView.value==='on';
+function setHitView(enabled){
+ hitSwitch.checked=enabled;
+ hitView.value=enabled?'on':'off';
+ try{localStorage.setItem('takkyu.hitView',hitView.value)}catch{}
+}
+hitView.onchange=()=>setHitView(hitView.value==='on');
+hitSwitch.onchange=()=>setHitView(hitSwitch.checked);
 let hitLines;
 function makeHitLines(){
  const group=new T.Group();scene.add(group);

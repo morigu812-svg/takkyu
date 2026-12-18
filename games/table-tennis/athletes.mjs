@@ -470,5 +470,6 @@ export function makePlayers(T,scene){
   renderer.getDrawingBufferSize(view);
   project(focus,ball,camera,.108);project(blade,player.position,camera,.245);
   if(replay)blade.set(10,10,1);
+  return far.root.visible?far.head:null;
  };
 }

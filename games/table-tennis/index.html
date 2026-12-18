@@ -162,19 +162,46 @@
 
 #menu #careerPanel{background:linear-gradient(115deg,#102346,#0c112c);overflow:auto}
 #menu #careerPanel .rankButton{background:#102340;border:1px solid var(--rank);color:var(--rank)}
-.rankCard{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;padding:10px 12px;border:1px solid var(--rank);border-radius:4px 14px;background:#0c1733;flex:none;text-align:left}
-.rankCard:before{content:attr(data-level);grid-row:1/4;display:grid;place-items:center;width:44px;height:48px;background:linear-gradient(150deg,white,var(--rank) 55%,#48506f);clip-path:polygon(50% 0,100% 22%,90% 74%,50% 100%,10% 74%,0 22%);color:#07152a;font:italic 900 23px system-ui}
-.rankCard strong{color:var(--rank);font-size:17px}
-.rankCard small{color:#d9eaff;font-size:12px}
-.rankCard progress{appearance:none;width:100%;height:6px;border:0;background:#2b3957;accent-color:var(--rank)}
-.rankCard progress::-webkit-progress-bar{background:#2b3957}
-.rankCard progress::-webkit-progress-value{background:var(--rank)}
 #careerRankOverlay .careerRankList{list-style:none;padding:0;margin:0}
 #careerRankOverlay .careerRankList li{border-left:3px solid var(--rank);margin-bottom:4px;background:#101c37}
 #careerRankOverlay .careerRankList li.self{background:#194463}
 #careerRankOverlay .careerRankList strong{color:var(--rank);display:inline-block}
 #careerRankOverlay details{flex:none;font-size:13px;max-height:28vh;overflow:auto;line-height:1.8}
 #careerRankOverlay summary{cursor:pointer;color:#88f8ff}
+#careerRankOverlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;color:white;background:radial-gradient(ellipse at 50% 36%,#246ad9 0%,#133886 46%,#071844 95%);font-weight:800;isolation:isolate}
+#careerRankOverlay:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 5deg at 50% 37%,#83dbff0d 0deg 9deg,transparent 9deg 19deg);pointer-events:none}
+#careerRankOverlay [hidden]{display:none!important}
+#careerRankOverlay button{width:auto;margin:0;cursor:pointer;color:white;border:2px solid #051437;border-radius:10px;background:linear-gradient(#3288ed,#1254bc);box-shadow:inset 0 2px #ffffff40,0 3px #041338;font-weight:900;text-shadow:0 2px #082558}
+#careerRankOverlay button:active{transform:translateY(2px)}
+#careerRankOverlay header{display:flex;align-items:center;justify-content:space-between;background:#061741db;border-bottom:2px solid #558ce7;padding:8px max(10px,3vw);gap:6px}
+#careerRankOverlay header button{font-size:clamp(12px,2vmin,16px);padding:6px 12px;min-height:42px}
+#careerRankOverlay header strong{font-size:clamp(15px,3vmin,26px);font-style:italic}
+#careerRankOverlay .road{flex:1;min-height:0;overflow:auto;text-align:center;touch-action:pan-y;padding:10px 0 16px;display:flex;flex-direction:column;gap:12px}
+#careerRankOverlay .road>*{flex-shrink:0}
+.roadHero{margin:auto;display:grid;justify-items:center;align-content:center;gap:4px;text-shadow:0 3px 0 #071539}
+.roadHero svg{width:clamp(148px,33vmin,320px);height:auto;filter:drop-shadow(0 6px 0 #04163b) drop-shadow(0 0 18px #79dfff77)}
+.roadHero h2{margin:0;color:var(--rank);font:italic 1000 clamp(28px,5vmin,52px)/1.2 system-ui;letter-spacing:.06em;-webkit-text-stroke:1px #091538}
+.roadHero small{font-size:14px;color:#d0edff}
+.roadMeter{width:min(85vw,480px);height:34px;position:relative;overflow:hidden;border:3px solid #041435;border-radius:10px;background:#061d50;box-shadow:0 2px #72bcff70}
+.roadMeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffffff60,transparent 48%,#081b4222 49%),var(--rank)}
+.roadMeter b{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 2px 2px #031433,0 0 4px #031433;font-size:16px}
+#careerRankOverlay .roadRail{display:flex;gap:6px;padding:14px max(12px,calc((100% - 970px)/2));overflow-x:auto;background:linear-gradient(transparent 41%,#071740 41% 50%,transparent 50%),#05153d99;border-block:2px solid #508ddd;touch-action:pan-x pan-y;scrollbar-width:thin}
+#careerRankOverlay .roadRail button{flex:1 0 94px;display:grid;justify-items:center;gap:3px;padding:6px 2px;font-size:13px;background:#0d2860;border-color:#315697}
+#careerRankOverlay .roadRail button[aria-pressed=true]{border-color:var(--rank);background:#254f99;box-shadow:0 0 12px var(--rank)}
+.roadRail svg{width:76px}
+.roadRail small{color:var(--rank);font-size:12px}
+.roadRail .locked svg{filter:saturate(.48);opacity:.74}
+.roadNote{font-size:13px;line-height:1.55;padding:0 12px;color:#d6eaff}
+#careerRankOverlay .careerRankList{flex:1;min-height:0;max-height:none;overflow:auto;padding:12px max(10px,calc((100% - 840px)/2))}
+@media(orientation:landscape) and (max-height:650px){
+ .roadHero{grid-template-columns:auto auto;column-gap:20px;align-items:center}
+ .roadHero svg{grid-row:1/5;width:clamp(110px,29vh,185px)}
+ .roadMeter{width:min(52vw,420px)}
+ #careerRankOverlay .roadRail{padding-block:6px}
+ #careerRankOverlay .roadRail button{flex-basis:78px;font-size:11px}
+ .roadRail svg{width:54px}
+ #careerRankOverlay .road{gap:6px}
+}
 </style><div id="court"></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
   <header class="menuHero"><button type="button" id="menuBack" hidden aria-label="メニューに戻る">‹ メニュー</button><button type="button" id="onlineCancel" hidden aria-label="オンラインを閉じる">‹ メニュー</button><h1 id="menuHeading">卓球</h1><svg class="courtArt" aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid meet">
@@ -202,7 +229,7 @@
    </div>
    <button id="resumeMatch" hidden type="button">続きから</button>
    <div class="menuActions">
-    <button id="worldRankOpen" type="button">世界ランキング</button>
+    <button id="worldRankOpen" type="button">ランク・世界順位</button>
     <span id="smashRankMenuSlot" data-mini-rank-slot=""></span>
     <button id="tutorialOpen" type="button">チュートリアル</button>
     <button id="rulesOpen" type="button">遊び方</button>
@@ -694,29 +721,67 @@ async function restoreCareer(){
  if(!active){syncPracticeMenu();if(careerRankRequested)openCareerRanks();}careerRankRequested=false;
 }
 let careerRankRequested=false;
-function rankCard(){
- const d=TableCareer.division(career.state.players[0]);
- const card=document.createElement('div');
- card.className='rankCard';card.dataset.level=d.i+1;card.style.setProperty('--rank',d.color);
- const title=document.createElement('strong'),bar=document.createElement('progress'),detail=document.createElement('small');
- title.textContent=d.name+'　'+d.score+' RP';
- bar.max=1;bar.value=d.progress;bar.setAttribute('aria-label','ランク進行度');
- detail.textContent=d.next?d.next+'まであと '+d.left+' RP':'最高ランク到達';
- card.append(title,bar,detail);return card;
-}
 function careerPanel(){let box=$('careerPanel');if(!box){box=document.createElement('section');box.id='careerPanel';$('tourRoad').after(box);}box.hidden=$('mode').value!=='worldTour';if(box.hidden)return;if(careerRestoring){box.textContent='読み込み中…';return;}const e=career.ensure(),op=career.state.players[e.opponent];saveCareer();let h=box.querySelector('h2');if(!h){box.replaceChildren();h=document.createElement('h2');box.append(h);}h.textContent='次の試合：'+careerMatchName(e);const p=box.querySelector('p')||document.createElement('p');p.textContent='対戦相手：'+op.name+'（'+op.country+'）・'+TableCareer.division(op).name;if(!p.parentNode)box.append(p);const rankButton=box.querySelector('.rankButton')||document.createElement('button');rankButton.type='button';rankButton.className='rankButton';const d=TableCareer.division(career.state.players[0]);
  rankButton.style.setProperty('--rank',d.color);
  rankButton.textContent=d.name+'　'+d.score+' RP ｜ 世界 '+career.rank()+'位 ›';rankButton.onclick=openCareerRanks;if(!rankButton.parentNode)box.append(rankButton);box.querySelector('.careerPlay')?.remove();}
 function careerMatchName(e){return e.name+'・'+(e.phase==='groups'?'予選リーグ 第'+(e.played.length+1)+'戦':e.phase==='repechage'?'敗者復活戦':e.bracket.length===8?'準々決勝':e.bracket.length===4?'準決勝':'決勝');}
-function openCareerRanks(){if(careerRestoring){careerRankRequested=true;return;}if($('careerRankOverlay'))return;const overlay=document.createElement('div');overlay.id='careerRankOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:#101b29;display:flex;flex-direction:column;padding:16px;gap:12px;color:white';const close=document.createElement('button');close.textContent='閉じる';close.style.cssText='min-height:48px;flex:none';close.type='button';close.onclick=()=>{careerRankRequested=false;overlay.remove();};const list=document.createElement('ol');list.className='careerRankList';list.style.cssText='max-height:none;flex:1;min-height:0;overflow:auto;touch-action:pan-y';let self;for(const [i,q] of career.ranking().entries()){const li=document.createElement('li');const d=TableCareer.division(q),tag=document.createElement('strong');
- li.style.setProperty('--rank',d.color);tag.textContent=d.name+'　'+d.score+' RP';
- li.textContent=(i+1)+'位　'+q.name+'（'+q.country+'）　';li.append(tag);if(q.id===0){li.className='self';self=li;}list.append(li);}const info=document.createElement('details'),title=document.createElement('summary');
- title.textContent='全8ランク・昇格条件';info.append(title);
- for(const [name,min,color] of TableCareer.divisions){
-  const row=document.createElement('div');row.style.color=color;row.textContent=name+'　'+min+' RP〜';info.append(row);
+function divisionBadge(i){
+ const color=TableCareer.divisions[i][2];
+ const wing='<path d="M55 56 5 30 15 59 49 75M48 83 19 67 29 87 61 103" fill="'+color+'" stroke="#07193c" stroke-width="5"/>';
+ return `<svg aria-hidden="true" viewBox="0 0 200 158">
+ ${i>=2?wing+'<g transform="translate(200 0) scale(-1 1)">'+wing+'</g>':''}
+ <path fill="${color}" stroke="#07193c" stroke-width="6" d="M100 12 161 42 151 110 100 151 49 110 39 42Z"/>
+ <path fill="#fff" opacity=".55" d="M100 16 43 44 53 104 64 53Z"/>
+ <path fill="#07193c" opacity=".32" d="M100 16 157 44 147 108 100 146Z"/>
+ <path fill="#102558" stroke="#08122e" stroke-width="4" d="M100 32 142 53 135 100 100 128 65 100 58 53Z"/>
+ <g transform="rotate(40 100 80)" stroke="#071633" stroke-width="4"><rect x="92" y="80" width="16" height="41" rx="4" fill="white"/><ellipse cx="100" cy="67" rx="24" ry="28" fill="${color}"/><path d="M80 77H120" stroke="white"/></g>
+ <circle cx="124" cy="96" r="11" fill="white" stroke="#071633" stroke-width="4"/>
+ ${i>=4?'<path d="M72 33 65 8 87 20 100 3 113 20 135 8 128 33Z" stroke="#081533" stroke-width="4" fill="'+color+'"/>':''}
+ ${Array.from({length:i+1},(_,n)=>'<path transform="translate('+(100+(n-i/2)*10)+' 130)" d="M0 -6 4 0 0 6 -4 0Z" fill="white" stroke="#152957"/>').join('')}
+ </svg>`;
+}
+function openCareerRanks(){
+ if(careerRestoring){careerRankRequested=true;return;}
+ if($('careerRankOverlay'))return;
+ const overlay=document.createElement('div'),d=TableCareer.division(career.state.players[0]);
+ overlay.id='careerRankOverlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','ランク');
+ overlay.innerHTML='<header><button type="button">‹ 戻る</button><strong>ランク</strong><button type="button">世界ランキング</button></header><section class="road"><div class="roadHero"></div><div class="roadRail"></div><div class="roadNote" aria-live="polite"></div></section><ol class="careerRankList" hidden></ol>';
+ const [close,toggle]=overlay.querySelectorAll('header button'),road=overlay.querySelector('.road'),rail=overlay.querySelector('.roadRail'),hero=overlay.querySelector('.roadHero'),note=overlay.querySelector('.roadNote'),list=overlay.querySelector('ol');
+ close.onclick=()=>{careerRankRequested=false;overlay.remove()};
+ hero.style.setProperty('--rank',d.color);
+ const next=d.next?'次の'+d.next+'まで '+d.left+' RP':'最高ランク到達';
+ hero.innerHTML=divisionBadge(d.i)+'<h2>'+d.name+'</h2><small>世界 '+career.rank()+'位　｜　'+next+'</small><div class="roadMeter"><i style="width:'+d.progress*100+'%"></i><b>'+d.score+(d.next?' / '+(d.score+d.left):'')+' RP</b></div>';
+ function select(i){
+  const [name,min]=TableCareer.divisions[i];
+  Array.from(rail.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  note.textContent=i===d.i?'現在のランク　'+name+' ｜ 勝利で +55〜145 RP。ブロンズは減点なし。シルバー以上は敗北で減点・降格あり。':name+' ｜ '+(i>d.i?'あと '+(min-d.score)+' RP':'達成済み')+'　・　'+min+' RP〜';
  }
- info.append('ワールドカップで勝つと55〜145 RP獲得。ブロンズは負けても減点なし。シルバー以上は敗北で減点され、基準を下回ると降格します。');
- overlay.append(rankCard(),info,list,close);document.body.append(overlay);requestAnimationFrame(()=>{if(self)list.scrollTop=self.offsetTop-list.offsetTop-list.clientHeight/2;});}
+ TableCareer.divisions.forEach(([name,min,color],i)=>{
+  const b=document.createElement('button');b.type='button';b.style.setProperty('--rank',color);
+  if(i>d.i)b.className='locked';
+  if(i===d.i)b.setAttribute('aria-current','step');
+  b.innerHTML=divisionBadge(i)+'<span>'+name+'</span><small>'+min+' RP</small>';
+  b.onclick=()=>select(i);rail.append(b);
+ });
+ select(d.i);
+ let self;
+ toggle.onclick=()=>{
+  const show=list.hidden;list.hidden=!show;road.hidden=show;
+  toggle.textContent=show?'ランクに戻る':'世界ランキング';
+  overlay.querySelector('header strong').textContent=show?'世界順位':'ランク';
+  if(!show)return;
+  if(!self)for(const [i,q] of career.ranking().entries()){
+   const li=document.createElement('li'),rank=TableCareer.division(q),tag=document.createElement('strong');
+   li.style.setProperty('--rank',rank.color);tag.textContent=rank.name+'　'+rank.score+' RP';
+   li.textContent=(i+1)+'位　'+q.name+'（'+q.country+'）　';li.append(tag);
+   if(q.id===0){li.className='self';self=li}list.append(li);
+  }
+  self.scrollIntoView({block:'center'});
+ };
+ document.body.append(overlay);
+ const current=rail.children[d.i];
+ rail.scrollLeft=current.offsetLeft-(rail.clientWidth-current.offsetWidth)/2;
+}
 function finishCareer(winner){const oldRank=career.rank(),before=TableCareer.division(career.state.players[0]);
  career.submit(winner===0);saveCareer();
  const e=career.state.event,rank=career.rank(),d=TableCareer.division(career.state.players[0]),delta=d.score-before.score;

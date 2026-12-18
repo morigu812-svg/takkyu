@@ -682,7 +682,7 @@ function showDepth(q){
  depthBall.hidden=!ball.visible||q.z<0||q.z>rearLimit;
  if(!depthBall.hidden)depthBall.style.top=q.z/rearLimit*100+'%';
 }
-// Touch acts as a relative trackpad. Re-gripping never changes the target.
+// Only the serve uses relative travel. During rallies use screen coordinates.
 let finger=null;
 function dragPaddle(e,r,reset){
  const x=e.clientX,y=e.clientY;
@@ -701,23 +701,28 @@ function dragPaddle(e,r,reset){
   target.z=clamp(target.z+dy*2.8/span,1.275,2.10);
   return;
  }
- if(phase!=='flight')return;
- // Keep the original touch travel near the table and expand only the rear zone.
- const pivot=1.52,ratio=(rearLimit-pivot)/(2.45-pivot);
- const start=target.z<=pivot?target.z:pivot+(target.z-pivot)/ratio;
- const drag=start+dy*2.32/Math.min(r.height*.42,span*.53);
- const z=clamp(drag<=pivot?drag:pivot+(drag-pivot)*ratio,PLAYER_NEAR_NET,rearLimit);
- const h=bladeHeight(z),scale=Math.abs(projected.set(1,h,z).project(camera).x);
- const maxX=Math.min(2.45,Math.max(.05,.97/Math.max(.001,scale)-.20));
- target.set(clamp(target.x+dx*3.85/span,-maxX,maxX),h,z);
+}
+// Keep the blade under the finger as automatic height changes its perspective.
+// Run after recording prevPlayer so contact still sweeps the entire stroke.
+function followFinger(){
+ if(inputKind!=='touch'||!held||phase!=='flight'||finger?.phase!=='flight'||finger.u==null)return;
+ const scale=Math.abs(projected.set(1,player.position.y,target.z).project(camera).x);
+ if(scale<.001)return;
+ const limit=Math.min(2.45,Math.max(.05,.97/scale-.20));
+ player.position.x=target.x=clamp(finger.u/scale,-limit,limit);
+ player.position.z=target.z;
 }
 function move(e,reset=false){
  inputKind=e.pointerType;
  const r=court.getBoundingClientRect();
- if(inputKind==='touch')dragPaddle(e,r,reset);
+ if(inputKind==='touch'&&phase!=='flight')dragPaddle(e,r,reset);
  else{
  
  mouse.set((e.clientX-r.left)/r.width*2-1,1-2*(e.clientY-r.top)/r.height);
+ if(inputKind==='touch'){
+   if(finger?.phase!=='flight')reset=true;
+   finger={x:e.clientX,y:e.clientY,phase,u:mouse.x};
+ }
  const service=phase==='ready'||phase==='toss';ray.setFromCamera(mouse,camera);const q=new T.Vector3();if(service){const sp=new T.Plane(new T.Vector3(0,0,1),-1.24);if(!ray.ray.intersectPlane(sp,q))return;if(!serveInputAnchor||reset){serveInputAnchor={x:q.x,y:q.y,base:target.clone()};}const dx=q.x-serveInputAnchor.x,dy=q.y-serveInputAnchor.y;target.set(clamp(serveInputAnchor.base.x+dx*1.45,-2.45,2.45),clamp(serveInputAnchor.base.y+dy*.22,.34,.68),clamp(serveInputAnchor.base.z-dy*1.45,1.275,2.10))}else{const near=projected.set(0,bladeHeight(rearLimit),rearLimit).project(camera).y;const far=projected.set(0,bladeHeight(PLAYER_NEAR_NET),PLAYER_NEAR_NET).project(camera).y;// Match the projected blade to the pointer. Compress only the last
   // part of the drag near the bottom edge.
   const limit=-.96;
@@ -795,7 +800,7 @@ function step(dt){clock+=dt;
   if(phase!=='toss'||clock>pendingServe.until)pendingServe=null;
   else target.set(p.x,p.y,p.z+P.BLADE_HALF_THICKNESS+P.BALL_RADIUS*.7);
  }
- if(onlineActive&&(phase==='flight'||phase==='netfall'))onlineElapsed+=dt;if(looseBalls.length)updateLoose(dt);if(phase==='netfall'){const state={netRecovery,netRoll};const done=P.netFall(p,v,dt,state);netRecovery=state.netRecovery;netRoll=state.netRoll;if(done)fault('ネット');return;}prevPlayer.copy(player.position);prevCpu.copy(cpu.position);previousPlayerRotation.copy(player.quaternion);previousCpuRotation.copy(cpu.quaternion);if(phase==='flight'||phase==='toss')swipe.copy(swingNow());P.humanPaddleStep(T,player,target,p,v,phase,last===1,bounces,serving,swipe,performance.now()-lastInputTime<150,dt,paddleBounds,spin);pv.copy(player.position).sub(prevPlayer).divideScalar(dt);if(phase==='pause'){if(onlineActive)return;if(mode==='machine'&&feedPaused)return;delay-=dt;if(delay<=0)next();return}if(phase==='done'||phase==='idle'||phase==='ready')return;tossLock=Math.max(0,tossLock-dt);const old=oldFlightPosition.copy(p);if(!onlineActive&&mode!=='machine')moveCpu(dt);
+ if(onlineActive&&(phase==='flight'||phase==='netfall'))onlineElapsed+=dt;if(looseBalls.length)updateLoose(dt);if(phase==='netfall'){const state={netRecovery,netRoll};const done=P.netFall(p,v,dt,state);netRecovery=state.netRecovery;netRoll=state.netRoll;if(done)fault('ネット');return;}prevPlayer.copy(player.position);prevCpu.copy(cpu.position);previousPlayerRotation.copy(player.quaternion);previousCpuRotation.copy(cpu.quaternion);if(phase==='flight'||phase==='toss')swipe.copy(swingNow());followFinger();P.humanPaddleStep(T,player,target,p,v,phase,last===1,bounces,serving,swipe,performance.now()-lastInputTime<150,dt,paddleBounds,spin);pv.copy(player.position).sub(prevPlayer).divideScalar(dt);if(phase==='pause'){if(onlineActive)return;if(mode==='machine'&&feedPaused)return;delay-=dt;if(delay<=0)next();return}if(phase==='done'||phase==='idle'||phase==='ready')return;tossLock=Math.max(0,tossLock-dt);const old=oldFlightPosition.copy(p);if(!onlineActive&&mode!=='machine')moveCpu(dt);
 if(phase!=='toss')P.advanceFlight(p,v,spin,dt);
 if((!onlineActive||onlineBlockedShot!==onlineShot)&&((phase==='toss'&&tossLock===0&&(pendingServe||(serveSwing&&held)))||(phase==='flight'&&last===1&&P.canReceive(p,0,bounces,serving)))&&contact(old,p,prevPlayer,player.position,player.quaternion,0,phase==='toss',previousPlayerRotation)){const velocity=pendingServe?.velocity??swingNow();pendingServe=null;if(onlineActive)onlineLocalHit(old,velocity);else hit(0,velocity);return}if(!onlineActive&&!tutorial&&mode!=='machine'&&phase==='flight'&&last===0&&cpuTracker?.ready&&P.canReceive(p,1,bounces,serving)&&contact(old,p,prevCpu,cpu.position,cpu.quaternion,1,false,previousCpuRotation)){hit(1,null);return}
 if(phase==='toss')return;
@@ -1922,7 +1927,7 @@ function onlineFrame(now,dt){
     // Only the ball waits for the remote serve. Use the very same receiving
     // racket function as step(), including geometry, height and swing.
     clock+=h;prevPlayer.copy(player.position);previousPlayerRotation.copy(player.quaternion);swipe.copy(swingNow());
-    P.humanPaddleStep(T,player,target,p,v,'flight',false,bounces,serving,swipe,performance.now()-lastInputTime<150,h,paddleBounds,spin);
+    followFinger();P.humanPaddleStep(T,player,target,p,v,'flight',false,bounces,serving,swipe,performance.now()-lastInputTime<150,h,paddleBounds,spin);
     pv.copy(player.position).sub(prevPlayer).divideScalar(h);
    }else{step(h);trailPoint();}
    if(onlineBreakFrame)break;

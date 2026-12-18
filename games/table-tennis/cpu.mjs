@@ -98,7 +98,7 @@ export function trackShot(strength,random=Math.random,brain=null){
 export function chooseStroke(strength,pressure,style,attack,height,random=Math.random){
   const aggression=.78+.42*attack;
   const high=height>=.36;
-  const smash=high && random()<Math.min(.999,(.30+.84*strength+.15*attack)*(1-.12*pressure));
+  const smash=high && random()<.92*Math.min(.999,(.30+.84*strength+.15*attack)*(1-.12*pressure));
   if(smash){
     const speed=12+10*strength+random()*1.6;
     return {smash:true,drive:true,speed,sx:Math.min(145,speed*6.1),sy:0,depth:1.14+random()*.12};
@@ -151,7 +151,7 @@ export function returnShot(p,bat,v,spin,observation,strength,style,attack,agains
   const o=observation;
   const pressure=clamp((o.u.length()-3)/12+o.spin.length()/320,0,1);
   const target=wideTarget(o,previousX,strength,random);
-  if(againstSmash && random()<.06+strength**1.5*1.06+.08*attack){
+  if(againstSmash && random()<.92*Math.min(1,.06+strength**1.5*1.06+.08*attack)){
     const speed=12+7*strength+Math.min(3,o.u.length()*.15);
     if(counterSmash(p,v,spin,1,target,speed))return true;
   }

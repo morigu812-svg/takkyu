@@ -135,7 +135,7 @@ setInterval(()=>{for(const [ws,p] of clients){if(ws instanceof HttpPeer)continue
 // traces and verifies every contact, shot, and point. No per-frame ball corrections.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const vec=(a)=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)?new T.Vector3(...a):null;
-function readPose(a,q){const position=vec(a);if(!position||Math.abs(position.x)>2.45||position.y<.035||position.y>.85||position.z<.07||position.z>2.55||!Array.isArray(q)||q.length!==4||!q.every(Number.isFinite))return null;const quaternion=new T.Quaternion(...q);if(Math.abs(quaternion.length()-1)>.03)return null;quaternion.normalize();return {position,quaternion};}
+function readPose(a,q){const position=vec(a);if(!position||Math.abs(position.x)>2.45||position.y<P.MIN_PADDLE_HEIGHT||(position.y<.035&&Math.abs(position.x)<=.7625&&position.z<=1.37)||position.y>.85||position.z<.07||position.z>2.55||!Array.isArray(q)||q.length!==4||!q.every(Number.isFinite))return null;const quaternion=new T.Quaternion(...q);if(Math.abs(quaternion.length()-1)>.03)return null;quaternion.normalize();return {position,quaternion};}
 const mirror=(out,v,i)=>{const d=i===0?1:-1;return out.set(v.x*d,v.y,v.z*d);};
 function paddle(){return {position:new T.Vector3(0,.32,1.52),quaternion:new T.Quaternion()};}
 function resetPoint(g){

@@ -113,7 +113,7 @@
     <button id="rulesOpen" type="button">遊び方</button>
    </div>
   </section>
-  <section class="menuSettings" id="playSettings" hidden><div id="settingsFields"><label class="modeSelect" hidden><select id="mode" aria-hidden="true" tabindex="-1"><option value="match">CPU対戦</option><option value="worldTour">ワールドカップ</option><option value="rally">ラリー練習</option><option value="machine">球出し練習</option><option value="serve">サーブ練習</option><option value="challenge">記録チャレンジ</option></select></label><div id="tournamentInfo" hidden></div><div id="tourRoad" hidden></div><label id="difficultyRow">相手の強さ<select id="cpuDifficulty"><option value="0">弱い</option><option value="1" selected>普通</option><option value="2">強い</option></select></label><label id="bestRow">試合形式<select id="best"><option value="1">1ゲーム先取</option><option value="2">2ゲーム先取</option><option value="3">3ゲーム先取</option><option value="4">4ゲーム先取</option></select></label><label id="machineIntervalRow" hidden>球出し間隔<select id="machineInterval"><option value=".35">速い</option><option value=".8" selected>普通</option><option value="1.5">ゆっくり</option></select></label><label id="challengeTypeRow" hidden>競技種目<select id="challengeType"><option value="smash">スマッシュ速度（km/h）</option><option value="drive">ドライブ速度（km/h）</option><option value="spin">最大回転数（rpm）</option></select><small id="challengeHelp"></small></label><label id="feedRow" hidden>練習コース<select id="feed" required><option value="" selected disabled>コースを選択</option><option value="center">中央</option><option value="wide">左右</option><option value="depth">短い球・深い球</option><option value="random">ランダム</option><option value="sidespin">横回転のみ</option><option value="escape" id="escapeCourse" hidden disabled>外に逃げる横回転</option><option value="fastRandom">早めランダム</option><option value="adaptive" id="adaptiveCourse" hidden disabled>苦手克服AI</option><option value="mean" id="meanCourse" hidden disabled>超高速ランダム</option></select></label><div id="rankMenu" hidden data-mini-rank-slot=""></div></div><button id="start" type="button">プレイ</button></section>
+  <section class="menuSettings" id="playSettings" hidden><div id="settingsFields"><label>当たり判定<select id="hitView"><option value="off">非表示</option><option value="on">表示</option></select></label><label class="modeSelect" hidden><select id="mode" aria-hidden="true" tabindex="-1"><option value="match">CPU対戦</option><option value="worldTour">ワールドカップ</option><option value="rally">ラリー練習</option><option value="machine">球出し練習</option><option value="serve">サーブ練習</option><option value="challenge">記録チャレンジ</option></select></label><div id="tournamentInfo" hidden></div><div id="tourRoad" hidden></div><label id="difficultyRow">相手の強さ<select id="cpuDifficulty"><option value="0">弱い</option><option value="1" selected>普通</option><option value="2">強い</option></select></label><label id="bestRow">試合形式<select id="best"><option value="1">1ゲーム先取</option><option value="2">2ゲーム先取</option><option value="3">3ゲーム先取</option><option value="4">4ゲーム先取</option></select></label><label id="machineIntervalRow" hidden>球出し間隔<select id="machineInterval"><option value=".35">速い</option><option value=".8" selected>普通</option><option value="1.5">ゆっくり</option></select></label><label id="challengeTypeRow" hidden>競技種目<select id="challengeType"><option value="smash">スマッシュ速度（km/h）</option><option value="drive">ドライブ速度（km/h）</option><option value="spin">最大回転数（rpm）</option></select><small id="challengeHelp"></small></label><label id="feedRow" hidden>練習コース<select id="feed" required><option value="" selected disabled>コースを選択</option><option value="center">中央</option><option value="wide">左右</option><option value="depth">短い球・深い球</option><option value="random">ランダム</option><option value="sidespin">横回転のみ</option><option value="escape" id="escapeCourse" hidden disabled>外に逃げる横回転</option><option value="fastRandom">早めランダム</option><option value="adaptive" id="adaptiveCourse" hidden disabled>苦手克服AI</option><option value="mean" id="meanCourse" hidden disabled>超高速ランダム</option></select></label><div id="rankMenu" hidden data-mini-rank-slot=""></div></div><button id="start" type="button">プレイ</button></section>
   <section id="onlineView" hidden><div id="onlineCount" role="status">未接続</div><section id="onlineLobby" hidden aria-label="オンライン対戦ロビー"><form id="onlineNameForm"><label for="onlineNickname">ニックネーム</label><input id="onlineNickname" type="text" maxlength="16" autocomplete="nickname" placeholder="ニックネーム" required><button id="onlineJoin" type="submit">オンラインに接続</button></form><div id="onlineRoster" hidden><div class="lobbyHeading"><strong>対戦相手を選ぶ</strong><small id="onlineRosterCount"></small></div><div id="onlinePlayers"></div><div id="onlinePager" hidden><button type="button" id="onlinePrev" aria-label="前のページ">‹</button><span id="onlinePageNumber"></span><button type="button" id="onlineNext" aria-label="次のページ">›</button></div><div id="onlineInvite" hidden aria-live="polite"><strong id="onlineInviteText"></strong><div class="lobbyActions"><button type="button" id="onlineAccept" hidden>対戦する</button><button type="button" id="onlineDecline" hidden>断る</button><button type="button" id="onlineInviteCancel" hidden>招待を取り消す</button></div></div></div></section></section>
   <div id="onlineStatus" role="status" aria-live="polite"></div>
  </div>
@@ -547,6 +547,51 @@ function weaknessWeights(){return drillTypes.flatMap(type=>drillLanes.map(lane=>
 function adaptiveProfile(random){const all=weaknessWeights();let r=random()*all.reduce((a,b)=>a+b.weight,0);const chosen=all.find(x=>(r-=x.weight)<=0)||all[0];const sign=random()<.5?-1:1,range=(a,b)=>a+(b-a)*random();return {x:chosen.lane==="左"?-range(.35,.60):chosen.lane==="右"?range(.35,.60):range(-.15,.15),depth:range(.42,1.05),speed:chosen.type==="高速"?range(9,13):range(3.5,5.5),sx:chosen.type==="上回転"||chosen.type==="高速"?range(28,65):chosen.type==="下回転"?-range(18,35):0,sy:chosen.type==="横回転"?sign*range(35,62):0}}
 function renderWeakness(){const top=weaknessWeights().filter(x=>x.n>=2).sort((a,b)=>b.weight-a.weight)[0];$("weakInfo").textContent=top?"重点："+top.type+"・"+top.lane+"（ミス "+top.miss+"/"+top.n+"）":"苦手克服AI：返球結果を学習中"}
 let replaying=false,replayElapsed=0,replayPaths=[],replayCameraBackup=null;
+// Collision overlays use simulation poses, before the visual swing is applied.
+const hitView=$('hitView');
+try{hitView.value=localStorage.getItem('takkyu.hitView')==='on'?'on':'off'}catch{}
+hitView.onchange=()=>{try{localStorage.setItem('takkyu.hitView',hitView.value)}catch{}};
+let hitLines;
+function makeHitLines(){
+ const group=new T.Group();scene.add(group);
+ const material=color=>new T.LineBasicMaterial({color,depthTest:false,depthWrite:false,transparent:true});
+ const white=material(0xffffff),blue=material(0x39aaff),red=material(0xff4242);
+ function lines(geometry,mat,parent=group){
+  const obj=new T.LineSegments(geometry,mat);obj.renderOrder=1000;parent.add(obj);return obj;
+ }
+ function segments(coords,mat,parent){
+  return lines(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(coords,3)),mat,parent);
+ }
+ function boxGeometry(x,y,z){
+  const box=new T.BoxGeometry(x,y,z),edges=new T.EdgesGeometry(box);box.dispose();return edges;
+ }
+ const r=P.BLADE_RADIUS,h=P.BLADE_HALF_THICKNESS;
+ const blade=boxGeometry(2*r,2*r,2*h);
+ function paddleGuide(sign){
+  const frame=lines(blade,white),ring=[];
+  for(let i=0;i<48;i++){
+   const a=i*Math.PI/24,b=(i+1)*Math.PI/24;
+   ring.push(r*Math.cos(a),r*Math.sin(a),0,r*Math.cos(b),r*Math.sin(b),0);
+  }
+  segments(ring,red,frame);
+  segments([0,0,0,0,0,sign*.38],blue,frame);
+  return frame;
+ }
+ const size=2*(P.BALL_RADIUS+.008); // Contact tolerance in physics.contact
+ const sphere=lines(boxGeometry(size,size,size),white);
+ segments([-.782,.035,-1.39,.782,.035,-1.39,.782,.035,-1.39,.782,.035,1.39,.782,.035,1.39,-.782,.035,1.39,-.782,.035,1.39,-.782,.035,-1.39],white);
+ segments([-.86,-.04,0,.86,-.04,0,.86,-.04,0,.86,.187,0,.86,.187,0,-.86,.187,0,-.86,.187,0,-.86,-.04,0],white);
+ return {group,sphere,near:paddleGuide(-1),far:paddleGuide(1)};
+}
+function drawHitLines(){
+ if(!active||hitView.value!=='on'){if(hitLines)hitLines.group.visible=false;return}
+ const {group,sphere,near,far}=hitLines??=makeHitLines();
+ group.visible=true;
+ const current=replaying?replayBall:ball;
+ sphere.visible=current.visible;sphere.position.copy(current.position);
+ near.visible=player.visible;near.position.copy(player.position);near.quaternion.copy(player.quaternion);
+ far.visible=cpu.visible;far.position.copy(cpu.position);far.quaternion.copy(cpu.quaternion);
+}
 const replayBall=new T.Mesh(new T.SphereGeometry(.035,16,12),new T.MeshStandardMaterial({color:0xffffff,emissive:0x777777}));replayBall.visible=false;scene.add(replayBall);const spinMarkCanvas=document.createElement('canvas');spinMarkCanvas.width=512;spinMarkCanvas.height=256;const sm=spinMarkCanvas.getContext('2d');sm.fillStyle='#ffffff';sm.fillRect(0,0,512,256);sm.fillStyle='#173e88';for(let i=0;i<4;i++){sm.fillRect(i*128+8,0,22,256);sm.beginPath();sm.ellipse(i*128+74,128,19,34,0,0,Math.PI*2);sm.fill()}sm.fillStyle='#ef6531';sm.fillRect(0,115,512,19);const spinMarkTexture=new T.CanvasTexture(spinMarkCanvas);spinMarkTexture.colorSpace=T.SRGBColorSpace;replayBall.material.map=spinMarkTexture;replayBall.material.emissive.setHex(0x222222);const replaySpinRotation=new T.Quaternion();let replaySpinPhase=0;
 const replaySpinGroup=new T.Group();scene.add(replaySpinGroup);replaySpinGroup.visible=false;const replaySpinAxis=new T.Vector3(),replaySpinUp=new T.Vector3(0,1,0);const replaySpinRotor=new T.Group();replaySpinGroup.add(replaySpinRotor);const replaySpinRadius=.125;const replaySpinArc=new T.Mesh(new T.TorusGeometry(replaySpinRadius,.004,8,48,Math.PI*.64),new T.MeshBasicMaterial({color:0xffd83e,depthTest:false,depthWrite:false}));replaySpinArc.rotation.x=-Math.PI/2;replaySpinArc.renderOrder=30;replaySpinRotor.add(replaySpinArc);const replaySpinTip=new T.Mesh(new T.ConeGeometry(.016,.038,12),new T.MeshBasicMaterial({color:0xffd83e,depthTest:false,depthWrite:false}));const replaySpinEnd=Math.PI*.64;replaySpinTip.position.set(Math.cos(replaySpinEnd)*replaySpinRadius,0,-Math.sin(replaySpinEnd)*replaySpinRadius);replaySpinTip.quaternion.setFromUnitVectors(replaySpinUp,new T.Vector3(-Math.sin(replaySpinEnd),0,-Math.cos(replaySpinEnd)));replaySpinTip.renderOrder=31;replaySpinRotor.add(replaySpinTip);for(let i=1;i<3;i++){const segment=new T.Group();segment.rotation.y=i*Math.PI*2/3;segment.add(replaySpinArc.clone(),replaySpinTip.clone());replaySpinRotor.add(segment);}
 function updateReplaySpin(t,j,k,f,dt){const s=t.spinSamples;replaySpinAxis.set(T.MathUtils.lerp(s[j],s[k],f),T.MathUtils.lerp(s[j+1],s[k+1],f),T.MathUtils.lerp(s[j+2],s[k+2],f));const magnitude=replaySpinAxis.length(),rpm=Math.round(magnitude*60/(2*Math.PI));replaySpinGroup.visible=rpm>=5;replaySpinGroup.position.copy(replayBall.position);if(magnitude>1e-6){replaySpinAxis.normalize();replaySpinGroup.quaternion.setFromUnitVectors(replaySpinUp,replaySpinAxis);const elapsed=dt*Number($('replayRate').value);const angle=magnitude*elapsed;replaySpinRotation.setFromAxisAngle(replaySpinAxis,angle);replayBall.quaternion.premultiply(replaySpinRotation);replaySpinPhase=(replaySpinPhase+Math.min(magnitude*.38,15)*elapsed)%(Math.PI*2);replaySpinRotor.rotation.y=replaySpinPhase;}$('replaySpin').textContent='回転：'+rpm+' rpm'+(rpm<5?'（ほぼ無回転）':'');}
@@ -1089,6 +1134,7 @@ if(active&&!replaying&&!feedPaused&&rawMs>4&&rawMs<150){
  // contact tests, online packets or the recorded racket positions.
  physicalBatPos.copy(cpu.position);physicalBatQ.copy(cpu.quaternion);
  try{
+  drawHitLines();
   aimGrip(player,0);aimGrip(cpu,1);
   updatePlayers(player,cpu,replaying?replayBall.position:visualBall,camera,renderer,dt,now,active,replaying,
     replaying?replayStroke.path:liveTrail,replaying?replayStroke.time:clock-(liveTrail?.started??clock),

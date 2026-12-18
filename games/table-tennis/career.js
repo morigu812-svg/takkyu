@@ -24,7 +24,15 @@ function advance(week){const old=Math.floor((s.week-1)/52);s.week=week;const sea
 function nextEvent(){const pos=(s.week-1)%52;return calendar.find(e=>e.week>=pos+1)||calendar[0];}
 function eligible(e){return e.tier<2||rank()<=(e.tier===3?64:160)||s.players[0].titles>=(e.tier===3?5:2);}
 function choose(id){if(s.event)return s.event;let e=calendar.find(e=>e.id===id)||nextEvent();if(!eligible(e))return null;const cycle=Math.floor((s.week-1)/52),date=cycle*52+e.week;advance(date<s.week?date+52:date);
- const field=[0,...shuffle(ranking().filter(p=>p.id!==0).slice(0,Math.min(299,32+e.tier*64))).slice(0,15).map(p=>p.id)];
+ // Local draws start near the player. International events and the
+ // final climb always include the leading contenders.
+ const opponents=ranking().filter(p=>p.id!==0);
+ const playerRank=rank();
+ const size=playerRank<=12?16:playerRank<=32?32:[80,96,80,32][e.tier];
+ const start=e.tier>=2?0:Math.max(0,Math.min(299-size,playerRank-1-Math.floor(size*.60)));
+ const pool=opponents.slice(start,start+size);
+ const seeds=playerRank<=12?4:e.tier===3?3:0;
+ const field=[0,...pool.slice(0,seeds).concat(shuffle(pool.slice(seeds)).slice(0,15-seeds)).map(p=>p.id)];
  // Four seeded groups, and only results from actual played/simulated matches determine qualification.
  const positions=new Map(ranking().map((p,i)=>[p.id,i]));
  const ordered=field.slice().sort((a,b)=>positions.get(a)-positions.get(b));
@@ -58,7 +66,19 @@ function submit(won){const e=s.event;if(!e)return false;const opponent=e.opponen
  return true;
 }
 function ensure(){if(!s.event){let e=nextEvent();if(!eligible(e))e=calendar.filter(eligible).sort((a,b)=>b.tier-a.tier)[0];choose(e.id);}return s.event;}
-function profile(){const e=ensure(),p=s.players[e.opponent],progress=Math.min(1,Math.max(0,(s.players[0].wins-5)/35)),level=Math.min(2,Math.floor((p.skill-35)/22+progress*1.5));return {id:p.id,name:p.name,opponent:p.name,city:p.country,style:styles[p.style],styleId:p.style,level,goal:e.tier>=2?3:e.tier===1?2:1,move:(.78+p.skill/190)*(1+progress*.38),react:p.reaction/[.23,.16,.10][level]*(1-progress*.38),attack:[.90,.20,.18,.65,.88,.55,.60][p.style],speed:Math.min(12,4+p.skill/35+(1-(rank()-1)/299)*4.4+e.tier*.45+progress*2.2),weak:p.weak,tech:p.tech};}
+function profile(){
+ const e=ensure(),p=s.players[e.opponent],order=ranking();
+ const self=order.findIndex(q=>q.id===0)+1,opponentRank=order.findIndex(q=>q.id===p.id)+1;
+ const form=Math.min(1,Math.max(0,(p.skill-38)/59));
+ const base=.18+.21*form+.46*(1-(opponentRank-1)/299)+.035*e.tier;
+ // Both rankings matter. A low skill roll cannot turn a top seed into a novice.
+ const elite=r=>r===1?1:r<=3?.99:r<=10?.96:r<=25?.90:r<=50?.80:0;
+ const strength=Math.min(1,Math.max(base,elite(opponentRank),elite(self)));
+ const level=strength>=.72?2:strength>=.40?1:0;
+ return {id:p.id,name:p.name,opponent:p.name,city:p.country,style:styles[p.style],styleId:p.style,
+  level,strength,goal:e.tier>=2?3:e.tier===1?2:1,
+  attack:[.90,.20,.18,.65,.88,.55,.60][p.style],weak:p.weak,tech:p.tech};
+}
 return {get state(){return s},ranking,rank,points,choose,ensure,submit,profile,eligible,calendar,checkpoint(d){s.match=d?JSON.parse(JSON.stringify(d)):null;},snapshot:()=>load(s)};
 }
 // This brain accepts delayed, post-impact observations only. No player input or hidden future path.

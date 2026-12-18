@@ -131,29 +131,38 @@ export function counterSmash(p,v,spin,dir,target,speed){
   return false;
 }
 
-export function returnShot(p,bat,v,spin,observation,strength,style,attack,againstSmash=false,random=Math.random){
+// Use the last actual bounce, not the intended aim. If the player has
+// already crossed the middle, occasionally catch them moving the wrong way.
+function wideTarget(o,previousX,strength,random){
+  const x=clamp(o.opponent.x+o.motion.x*.09,-1.2,1.2);
+  const open=Math.abs(x)<.08?(random()<.5?-1:1):-Math.sign(x);
+  let side=open;
+  if(Math.abs(previousX)>.18){
+    const reverse=-Math.sign(previousX);
+    const committed=reverse*x>.32;
+    const switchChance=committed?.30+.20*strength:.64+.30*strength;
+    if(random()<switchChance)side=reverse;
+  }
+  const width=.39+.30*strength+random()*(.17-.125*strength);
+  return side*Math.min(.73,width);
+}
+
+export function returnShot(p,bat,v,spin,observation,strength,style,attack,againstSmash=false,previousX=0,random=Math.random){
   const o=observation;
   const pressure=clamp((o.u.length()-3)/12+o.spin.length()/320,0,1);
+  const target=wideTarget(o,previousX,strength,random);
   if(againstSmash && random()<.06+strength**1.5*1.06+.08*attack){
-    const x=o.opponent.x+o.motion.x*.08;
-    const side=Math.abs(x)<.08?(random()<.5?-1:1):-Math.sign(x);
-    const target=side*(.36+.23*strength+random()*.08);
     const speed=12+7*strength+Math.min(3,o.u.length()*.15);
     if(counterSmash(p,v,spin,1,target,speed))return true;
   }
   const shot=chooseStroke(strength,pressure,style,attack,p.y,random);
-  let destination=(random()-.5)*(.55+strength*.60);
-  if(shot.smash || random()<.22+strength*.77){
-    const x=clamp(o.opponent.x+o.motion.x*.09,-1.1,1.1);
-    const side=Math.abs(x)<.08?(random()<.5?-1:1):-Math.sign(x);
-    destination=side*(.36+.24*strength+random()*.08);
-    if(!shot.drive && Math.abs(shot.sy)<10)shot.depth=o.opponent.z+o.motion.z*.10>1.5?.39:1.13;
-  }
-  if(style===5&&!shot.drive){shot.depth=o.opponent.z>1.6?.35:1.08;destination=-Math.sign(o.opponent.x||1)*.56;}
-  if(style===2&&!shot.drive)destination*=.78;
+  const wide=shot.smash || random()<.55+strength*.57;
+  let destination=wide?target:(random()-.5)*(.55+strength*.60);
+  if(wide&&!shot.drive&&Math.abs(shot.sy)<10)shot.depth=o.opponent.z+o.motion.z*.10>1.5?.39:1.13;
+  if(style===5&&!shot.drive)shot.depth=o.opponent.z>1.6?.35:1.08;
   const edge=clamp(Math.hypot(p.x-bat.x,p.y-bat.y)/.20,0,1);
   const uncertainty=(.035+pressure*.15+edge*.07)*(1.05-strength*.94);
-  destination=clamp(destination+(random()*2-1)*uncertainty,-.68,.68);
+  destination=clamp(destination+(random()*2-1)*uncertainty,-.73,.73);
   spin.set(shot.sx,shot.sy,0);
   const solve=(sx,sy,depth,speed)=>solveReturn(p.x,p.y,p.z,sx,sy,1,destination,depth,speed);
   let result=solve(shot.sx,shot.sy,shot.depth,shot.speed);

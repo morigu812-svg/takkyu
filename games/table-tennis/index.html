@@ -899,10 +899,15 @@ async function restoreCareer(){
 let careerRankRequested=false;
 let freeProfile=null,rankUnlocked=false;
 async function checkRankPassword(value){
+ const res=await fetch('./rank-verifier.json',{cache:'no-store'});
+ if(res.status===404)throw Error('unset');
+ if(!res.ok)throw Error('offline');
+ const {salt,verifier}=await res.json();
+ if(!salt||!verifier)throw Error('unset');
  const enc=new TextEncoder();
  const key=await crypto.subtle.importKey('raw',enc.encode(value),'PBKDF2',false,['deriveBits']);
- const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode('takkyu-free-rank-v1')},key,256);
- return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')==='cc9850c628c671e8f0a67000975cc676853dc7f31e2eabf21375418d9e9321fd';
+ const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode(salt)},key,256);
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')===verifier;
 }
 function playRank(i){
  if(!rankUnlocked||active||careerRestoring||$('mode').value!=='worldTour'||!TableCareer.divisions[i])return;
@@ -932,10 +937,10 @@ function openRankPractice(){
   if(submit.disabled)return;
   submit.disabled=true;
   try{
-   const ok=await checkRankPassword(input.value);input.value='';
+   status.textContent='確認中…';const ok=await checkRankPassword(input.value);
    if(!d.open)return;
    if(ok){rankUnlocked=true;showRanks()}else{status.textContent='パスワードが違います';input.focus()}
-  }catch{status.textContent='HTTPSで開いてください'}finally{submit.disabled=false}
+  }catch(err){status.textContent=err.message==='unset'?'管理者パスワードが未設定です':'認証情報を読み込めません。通信を確認してください'}finally{input.value='';submit.disabled=false}
  };
  d.onclose=()=>d.remove();if(rankUnlocked)showRanks();document.body.append(d);d.showModal();
 }

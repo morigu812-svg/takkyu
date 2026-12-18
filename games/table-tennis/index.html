@@ -868,11 +868,17 @@ function openCareerRanks(){
  overlay.innerHTML='<header><button type="button">‹ 戻る</button><strong>ランク</strong><button type="button">世界ランキング</button></header><section class="road"><div class="roadHero"></div><div class="roadRail"></div><div class="roadNote" aria-live="polite"></div></section><ol class="careerRankList" hidden></ol>';
  const [close,toggle]=overlay.querySelectorAll('header button'),road=overlay.querySelector('.road'),rail=overlay.querySelector('.roadRail'),hero=overlay.querySelector('.roadHero'),note=overlay.querySelector('.roadNote'),list=overlay.querySelector('ol');
  close.onclick=()=>{careerRankRequested=false;overlay.remove()};
- hero.style.setProperty('--rank',d.color);
- const next=d.next?'次の'+d.next+'まで '+d.left+' RP':'最高ランク到達';
- hero.innerHTML=divisionBadge(d.i,'hero')+'<h2>'+d.name+'</h2><small>世界 '+career.rank()+'位　｜　'+next+'</small><div class="roadMeter"><i style="width:'+d.progress*100+'%"></i><b>'+d.score+(d.next?' / '+(d.score+d.left):'')+' RP</b></div>';
+ const worldRank=career.rank();
  function select(i){
-  const [name,min]=TableCareer.divisions[i];
+  const [name,min,color]=TableCareer.divisions[i];
+  const current=i===d.i,locked=i>d.i;
+  const goal=current?d.score+d.left:min;
+  const progress=current?d.progress:locked?d.score/min:1;
+  const detail=current?(d.next?'次の'+d.next+'まで '+d.left+' RP':'最高ランク到達')
+   :'現在は'+d.name+' ｜ '+(locked?'あと '+(min-d.score)+' RP':'達成済み');
+  const label=current||locked?d.score+(locked||d.next?' / '+goal:'')+' RP':min+' RP 以上';
+  hero.style.setProperty('--rank',color);
+  hero.innerHTML=divisionBadge(i,'hero')+'<h2>'+name+'</h2><small>世界 '+worldRank+'位　｜　'+detail+'</small><div class="roadMeter"><i style="width:'+progress*100+'%"></i><b>'+label+'</b></div>';
   Array.from(rail.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
   note.textContent=i===d.i?'現在のランク　'+name+' ｜ 勝利で +55〜145 RP。ブロンズは減点なし。シルバー以上は敗北で減点・降格あり。':name+' ｜ '+(i>d.i?'あと '+(min-d.score)+' RP':'達成済み')+'　・　'+min+' RP〜';
  }

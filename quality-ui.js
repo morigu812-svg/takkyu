@@ -18,6 +18,7 @@ function effect(options={}){
  if(!raf)raf=requestAnimationFrame(draw);
 }
 function draw(now){raf=0;if(!ctx)return;const d=Math.min(devicePixelRatio||1,1.5);if(canvas.width!==Math.round(innerWidth*d)||canvas.height!==Math.round(innerHeight*d)){canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>now-p.t<900);for(const p of particles){const t=(now-p.t)/1000;ctx.globalAlpha=1-t/.9;ctx.fillStyle=p.color;ctx.fillRect(p.x+p.vx*t,p.y+p.vy*t+70*t*t,3,3);}ctx.globalAlpha=1;if(particles.length&&!document.hidden)raf=requestAnimationFrame(draw);}
+function clearEffects(){particles=[];if(raf)cancelAnimationFrame(raf);raf=0;ctx?.clearRect(0,0,canvas.width,canvas.height);}
 function start(options={}){
  if(!humanReady){session=false;return;}
  if(session&&roundEligible&&!options.restart&&!options.ai&&!options.assisted&&!options.tutorial)return;
@@ -25,7 +26,7 @@ function start(options={}){
  automated=!!options.ai;session=true;roundEligible=!automated&&!options.assisted&&!options.tutorial&&!training()&&guard();
 }
 window.MiniQuality=Object.freeze({
- start,guard(fn){guard=fn;},block(){if(automated)return;automated=true;roundEligible=false;},
+ start,clearEffects,guard(fn){guard=fn;},block(){if(automated)return;automated=true;roundEligible=false;},
  event(metric,value=1,options={}){if(!valid()||!humanReady)return;if(!session)start();if(options.tier)effect(options);},
  finish(score,won,options={}){if(!valid()||!humanReady)return;if(!session)start();if(won)effect({tier:options.tier||2});session=false;roundEligible=false;document.body?.classList.remove('mq-playing');},
  menu(){session=false;roundEligible=false;document.body?.classList.remove('mq-playing');},effect,
@@ -51,6 +52,6 @@ function resetInput(){
  for(const k of keys){const target=k.target?.isConnected?k.target:window;target.dispatchEvent(new KeyboardEvent('keyup',{key:k.key,code:k.code,keyCode:k.keyCode,which:k.keyCode,bubbles:true}));}
  dispatchEvent(new CustomEvent('mini-input-reset'));
 }
-addEventListener('blur',resetInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){resetInput();particles=[];if(raf)cancelAnimationFrame(raf);raf=0;ctx?.clearRect(0,0,canvas.width,canvas.height);}});
+addEventListener('blur',resetInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){resetInput();clearEffects();}});
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();

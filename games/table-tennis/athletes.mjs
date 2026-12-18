@@ -8,6 +8,19 @@ export function makePlayers(T,scene){
   {base:0x10305b,dark:0x141c3e,trim:0x00bccc,light:0x96ffed,hair:0xdde8ff,shade:0x899ad3,tip:0x5cd3e3,eye:0x00adba},
   {base:0x702155,dark:0x251630,trim:0xf44460,light:0xffb85d,hair:0x493260,shade:0x231734,tip:0xbc436a,eye:0xf98a37}
  ];
+ const types=['猫耳','月うさぎ','電脳DJ','小悪魔','雪だるま','魔法使い','双子星','海賊','カエル','王冠'];
+ const signs=['🐱','🐰','🎧','😈','⛄','🧙','🌟','🏴‍☠️','🐸','👑'];
+ const tones=['珊瑚','深海','若葉','雷光','藤紫','夕焼け','氷河','黒曜','桜花','白銀'];
+ const dyes=[
+  [0x962045,0xff5775,0xffb6a1],[0x123591,0x38cfff,0x507dfc],[0x096653,0x4dff9c,0x8fe8bb],
+  [0x5933ac,0xffce17,0xffee88],[0x57238f,0xd57bff,0xb598ff],[0xbb3913,0xff942f,0xeb5a26],
+  [0x13588c,0x62edff,0xe3faff],[0x24213e,0xf53458,0x322943],[0x97136f,0xff79bf,0xffd0f2],[0x40516f,0xffec95,0xc4cde8]];
+ const roster=Array.from({length:100},(_,id)=>{
+  const k=Math.floor(id/10),j=id%10,[base,trim,hair]=dyes[j];
+  return {id,k,j,name:tones[j]+'の'+types[k],icon:signs[k],base,trim,hair,
+   dark:new T.Color(base).multiplyScalar(.32),shade:new T.Color(hair).multiplyScalar(.43),
+   light:new T.Color(trim).lerp(new T.Color(sky),.48),eye:trim,tip:trim};
+ });
  const focus=new V(),blade=new V(),view=new T.Vector2();
  const material=new T.ShaderMaterial({
   vertexColors:true,side:T.DoubleSide,
@@ -87,8 +100,8 @@ export function makePlayers(T,scene){
   g.setIndex(idx);g.computeVertexNormals();
   const m=new T.Mesh(g,material);parent.add(m);return m;
  }
- function make(side){
-  const C=palettes[side],root=new T.Group();
+ function make(side,look=null){
+  const C=look||palettes[side],root=new T.Group();
   root.rotation.y=side?0:PI;root.visible=false;scene.add(root);
   const body=part(root,({loft,oval,strand,jewel})=>{
    loft(C.base,[[0,.146,.104],[.12,.123,.086],[.23,.153,.107],[.33,.194,.103],[.397,.195,.095],[.436,.082,.07]],18);
@@ -164,7 +177,49 @@ export function makePlayers(T,scene){
    jewel(gold,s*.133,.047,.079,.023);
    jewel(C.light,s*.133,.047,.092,.013);
    for(let i=0;i<3;i++)strand(i===1?gold:C.trim,[[s*.131,.05,.07,.012],[s*(.146+i*.008),.092,.046-i*.018,.021],[s*(.148+i*.022),.18-i*.037,-.018-i*.036,.001]],.4);
-   strand(C.hair,[[0,.164,.003,.021],[.007,.235,-.002,.014],[.046,.246,.005,.009],[.072,.218,.013,.001]]);
+   if(look){
+    const k=look.k;
+    for(const s of [-1,1]){
+     const x=s*.096;
+     if(k===0){
+      loft(C.hair,[[.12,.072,.064,0,x],[.2,.05,.04,0,x],[.282,.002,.003,0,s*.13]],8);
+      strand(0xff93b0,[[x,.154,.061,.037],[s*.124,.254,.021,.002]],.32);
+      for(let i=0;i<3;i++)strand(ink,[[s*.07,-.052-i*.011,.103,.002],[s*.156,-.044-i*.022,.117,.001]]);
+     }else if(k===1){
+      oval(C.hair,x,.24,0,.045,.137,.036);oval(C.trim,x,.255,.022,.027,.101,.018);
+     }else if(k===2){
+      oval(ink,s*.148,.005,.02,.048,.084,.076);oval(C.trim,s*.157,.007,.044,.041,.066,.062);
+      strand(ink,[[s*.154,.018,0,.014],[s*.143,.16,0,.018],[s*.08,.213,0,.017],[0,.22,0,.017]]);
+     }else if(k===3){
+      strand(C.base,[[x,.13,0,.06],[s*.167,.201,0,.043],[s*.17,.252,.03,.024,C.trim],[s*.135,.297,.05,.001,gold]]);
+     }else if(k===4){
+      oval(sky,0,.259,0,.079,.075,.07);oval(ink,s*.026,.27,.066,.009,.01,.009);
+      oval(0xff8022,0,.247,.079,.013,.013,.027);
+     }else if(k===6){
+      oval(C.hair,s*.134,.151,0,.087,.088,.078);jewel(gold,s*.151,.16,.08,.038);
+      jewel(sky,s*.185,.214,.055,.016);
+     }else if(k===8){
+      oval(C.trim,x,.187,.034,.063,.064,.062);oval(sky,x,.194,.074,.046,.048,.037);oval(ink,x,.2,.104,.022,.026,.012);
+     }
+    }
+    if(k===5){
+     oval(C.base,0,.144,0,.24,.022,.207);
+     loft(C.base,[[.15,.15,.14],[.19,.134,.128,0,0,C.trim],[.28,.073,.066,0,.035],[.349,.03,.03,0,.092],[.316,.002,.002,0,.161]]);
+     jewel(gold,.16,.297,0,.022);
+    }
+    if(k===7){
+     oval(ink,.05,-.019,.134,.046,.039,.013);jewel(gold,.05,-.019,.15,.012);
+     strand(ink,[[-.129,.09,.128,.006],[.05,-.019,.148,.007],[.127,-.056,.094,.005]]);
+     loft(C.trim,[[.07,.153,.155],[.127,.154,.152],[.193,.094,.092],[.214,.002,.002]]);
+     for(const y of [.13,.2])strand(C.trim,[[.13,.1,0,.035],[.207,y,0,.03],[.264,y-.026,0,.002]]);
+    }
+    if(k===9){
+     loft(gold,[[.153,.123,.121],[.196,.136,.135]]);
+     for(let i=-2;i<=2;i++){const x=i*.059,z=.13*Math.cos(i*.54);
+      jewel(gold,x,.206,z,i?.036:.05);jewel(C.trim,x,.207,z+.023,.019)}
+    }
+   }
+   if(!look)strand(C.hair,[[0,.164,.003,.021],[.007,.235,-.002,.014],[.046,.246,.005,.009],[.072,.218,.013,.001]]);
   });
   const tail=part(head,({strand,oval,jewel})=>{
    oval(gold,0,0,0,.044,.048,.053);
@@ -187,6 +242,7 @@ export function makePlayers(T,scene){
     strand(sky,[[s*.035,-.006,-.154,.003],[s*.054,-.084,-.176,.005],[s*.044,-.2,-.183,.001]],.5);
    }
   });
+  if(look){tail.visible=look.k%3!==0;tail.scale.setScalar(.66+.06*look.j)}
   tail.position.set(0,.092,-.127);
   const limbs=[];
   for(const s of [-1,1]){
@@ -416,7 +472,7 @@ export function makePlayers(T,scene){
    shoe.position.copy(ankle);shoe.rotation.set(lift*.26+(s<0 && w ? .18*stroke.finish : 0),s*.32+pelvis*w*.32,0);
   }
  }
- const near=make(0),far=make(1);
+ const near=make(0);let far=make(1);
  const dots=new T.InstancedMesh(new T.SphereGeometry(1,8,5),new T.MeshBasicMaterial({color:0xbfffff}),6);
  dots.frustumCulled=false;
  const guide=new T.Group(),mark=new T.Object3D();
@@ -461,7 +517,7 @@ export function makePlayers(T,scene){
   out.x*=camera.aspect*.5;out.y*=.5;
   out.z=r*camera.projectionMatrix.elements[5]*.5/Math.max(.1,-delta.copy(position).applyMatrix4(camera.matrixWorldInverse).z);
  }
- return function update(player,cpu,ball,camera,renderer,dt,now,active,replay,path=null,time=0,index=-1){
+ function update(player,cpu,ball,camera,renderer,dt,now,active,replay,path=null,time=0,index=-1){
   pose(near,player,dt,now,ball,active&&replay&&player.visible);
   const stroke=active&&cpu.visible&&path?opponentStroke(cpu,ball,path,time,index):null;
   pose(far,cpu,dt,now,ball,active&&cpu.visible,stroke);
@@ -472,4 +528,15 @@ export function makePlayers(T,scene){
   if(replay)blade.set(10,10,1);
   return far.root.visible?far.head:null;
  };
+
+ update.roster=roster;
+ update.select=id=>{
+  if(!roster[id])return;
+  const old=far;
+  far=make(1,roster[id]);
+  scene.remove(old.root);
+  old.root.traverse(o=>o.geometry?.dispose());
+  old.shade.material.dispose();
+ };
+ return update;
 }

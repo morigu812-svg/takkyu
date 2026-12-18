@@ -383,7 +383,7 @@
  </div>
 </div><dialog id="rulesDialog" aria-labelledby="rulesTitle"><h2 id="rulesTitle">卓球の遊び方</h2><div id="rulesQuick"><div><b>① ↔</b>ラケットを動かす</div><div><b>② ↗</b>振って打つ</div><div><b>③ ▶</b>ログで見直す</div></div><h3>操作・回転</h3><div class="ruleGrid"><div>↑ 前へ振る<br><b>上回転</b></div><div>↓ 手前へ引く<br><b>下回転</b></div><div>← → 横へ振る<br><b>横回転</b></div></div><p>速く振るほど強打。サーブは固定球を打つ。</p><h3>モード</h3><div class="ruleLines"><span>CPU対戦</span><span>11点先取・10対10から2点差</span><span>ガチバトル</span><span>世界ランキング・自動保存</span><span>ラリー</span><span>CPUと打ち合う</span><span>球出し</span><span>コース・間隔・苦手克服</span><span>サーブ</span><span>繰り返し練習</span></div><h3>ログ・3Dリプレイ</h3><div class="ruleGrid"><div>ログをタップ<br><b>自動停止・再生</b></div><div>⏮ 最初から<br><b>ラリー全体</b></div><div>× 閉じる<br><b>プレイ再開</b></div></div><p>球種・速度・rpm・成否を確認。黄色い矢印＝回転方向。<br>再生速度：1〜1/40倍／視点切替あり。</p><p>スマッシュ練習：自己最高速度・ランキング。</p><label><input type="checkbox" id="rulesSkip">次から表示しない</label><button id="rulesClose" type="button">閉じる</button></dialog><script>(()=>{const d=document.getElementById("rulesDialog"),s=document.getElementById("rulesSkip");let skip=false;try{skip=localStorage.getItem("tt.rules.hide")==="1"}catch{}s.checked=skip;document.getElementById("rulesOpen").onclick=()=>d.showModal();document.getElementById("rulesClose").onclick=()=>{try{localStorage.setItem("tt.rules.hide",s.checked?"1":"0")}catch{}d.close()};d.addEventListener("cancel",e=>e.preventDefault());})();</script><script src="career.js?v=7"></script><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import * as P from './physics.mjs?v=12';
+import * as P from './physics.mjs?v=13';
 import * as CPU from './cpu.mjs?v=3';
 import {createPointFx} from './point-fx.mjs?v=1';
 import {makePlayers} from './athletes.mjs?v=5';
@@ -701,7 +701,7 @@ function hit(side,velocity){if(side===0&&!tutorial){window.MiniQuality?.event('r
  smashReady=false;
  const rising=side===0&&!serve&&p.z<1.05&&v.y>0&&p.y<.27;if(!serve){const bat=side===0?player:cpu;P.pushOffPaddle(T,p,bat,side)}startTrail(side,serve);last=side;bounces=0;netTouched=false;serving=serve;phase='flight';if(side===0){
  const counter=!serve&&playerCounter(velocity);
- const shot=counter||P.playerStroke(p,v,spin,velocity,serve,chanceBall);
+ const shot=counter||P.playerStroke(p,v,spin,velocity,serve,chanceBall,onlineActive);
  const {dx,dy,dominantSide,escape,smash}=shot;
  smashReady=smash;chanceBall=false;
  recordPlayerShot(serve,escape,velocity,!!counter);
@@ -856,11 +856,11 @@ function step(dt){clock+=dt;
   else target.set(p.x,p.y,p.z+P.BLADE_HALF_THICKNESS+P.BALL_RADIUS*.7);
  }
  if(onlineActive&&(phase==='flight'||phase==='netfall'))onlineElapsed+=dt;if(looseBalls.length)updateLoose(dt);if(phase==='netfall'){const state={netRecovery,netRoll};const done=P.netFall(p,v,dt,state);netRecovery=state.netRecovery;netRoll=state.netRoll;if(done)fault('ネット');return;}prevPlayer.copy(player.position);prevCpu.copy(cpu.position);previousPlayerRotation.copy(player.quaternion);previousCpuRotation.copy(cpu.quaternion);if(phase==='flight'||phase==='toss')swipe.copy(swingNow());followFinger();P.humanPaddleStep(T,player,target,p,v,phase,last===1,bounces,serving,swipe,performance.now()-lastInputTime<150,dt,paddleBounds,spin);pv.copy(player.position).sub(prevPlayer).divideScalar(dt);if(phase==='pause'){if(onlineActive)return;if(mode==='machine'&&feedPaused)return;delay-=dt;if(delay<=0)next();return}if(phase==='done'||phase==='idle'||phase==='ready')return;tossLock=Math.max(0,tossLock-dt);const old=oldFlightPosition.copy(p);if(!onlineActive&&mode!=='machine')moveCpu(dt);
-if(phase!=='toss')P.advanceFlight(p,v,spin,dt);
+if(phase!=='toss')P.advanceFlight(p,v,spin,dt,onlineActive);
 if((!onlineActive||onlineBlockedShot!==onlineShot)&&((phase==='toss'&&tossLock===0&&(pendingServe||(serveSwing&&held)))||(phase==='flight'&&last===1&&P.canReceive(p,0,bounces,serving)))&&contact(old,p,prevPlayer,player.position,player.quaternion,0,phase==='toss',previousPlayerRotation)){const velocity=pendingServe?.velocity??swingNow();pendingServe=null;if(onlineActive)onlineLocalHit(old,velocity);else hit(0,velocity);return}if(!onlineActive&&!tutorial&&mode!=='machine'&&phase==='flight'&&last===0&&cpuTracker?.ready&&P.canReceive(p,1,bounces,serving)&&contact(old,p,prevCpu,cpu.position,cpu.quaternion,1,false,previousCpuRotation)){hit(1,null);return}
 if(phase==='toss')return;
 if(phase==='flight'){const impact=P.netImpact(old,p,v,spin);if(impact){netTouched=true;if(impact==='in')say(serving?'ネット接触':'ネットイン！',.65);else{phase='netfall';netRecovery=0;netRoll=0;return}}}
-if(P.tableContact(old,p,v)){let side=p.z>0?0:1;let expected=serving&&bounces===0?last:1-last;if(bounces>=(serving?2:1)){retainBall(true);if(mode==='machine'&&last===0){finish(0,'成功！');return}finish(last,'2バウンド');return}if(side!==expected){fault(netTouched?'ネット':'アウト');return}bounces++;p.y=.035;if(last===1&&side===0&&incomingShot){incomingShot.landingX=p.x;incomingShot.course=(p.x<-.23?'左':p.x>.23?'右':'中央')+'・'+(p.z<.52?'短い':p.z>1?'深い':'中間')}trailPoint(true);if(last===0&&side===1){settleShotLog(true,'成功',true);}if(mode==='machine'&&last===0){machineHits++;hud();if(!tutorial){cheerCrowd(0);say('成功！',.6);window.MiniQuality?.event('success',1,{tier:smashReady?2:1});if(smashReady)window.MiniQuality?.event('smash',1);}}P.bounceVelocity(v,spin);if(serving&&bounces===2&&netTouched){finish(0,'レット・やり直し',true);return}}
+if(P.tableContact(old,p,v)){let side=p.z>0?0:1;let expected=serving&&bounces===0?last:1-last;if(bounces>=(serving?2:1)){retainBall(true);if(mode==='machine'&&last===0){finish(0,'成功！');return}finish(last,'2バウンド');return}if(side!==expected){fault(netTouched?'ネット':'アウト');return}bounces++;p.y=.035;if(last===1&&side===0&&incomingShot){incomingShot.landingX=p.x;incomingShot.course=(p.x<-.23?'左':p.x>.23?'右':'中央')+'・'+(p.z<.52?'短い':p.z>1?'深い':'中間')}trailPoint(true);if(last===0&&side===1){settleShotLog(true,'成功',true);}if(mode==='machine'&&last===0){machineHits++;hud();if(!tutorial){cheerCrowd(0);say('成功！',.6);window.MiniQuality?.event('success',1,{tier:smashReady?2:1});if(smashReady)window.MiniQuality?.event('smash',1);}}P.bounceVelocity(v,spin,onlineActive);if(serving&&bounces===2&&netTouched){finish(0,'レット・やり直し',true);return}}
 if(P.outOfBounds(p)){if(bounces>=(serving?2:1))finish(last,mode==='machine'&&last===0?'成功！':'返球ミス');else fault('アウト')}}
 
 const CAREER_KEY='tt.career.v4.reset1',CAREER_DB='tt.career.backup.v1';
@@ -1571,7 +1571,7 @@ function directMatch(match,offer,emit,fail){
  function end(m,source){
   if(paused||m.point!==point||m.shot!==shot||source!==turn||![0,1].includes(m.winner))return;
   if(!lastAnchor)return;
-  m={...m,...P.traceFlight(T,lastAnchor).terminal};
+  m={...m,...P.traceFlight(T,lastAnchor,true).terminal};
   paused=true;
   if(!m.letPoint)score[m.winner]++;
   const done=Math.max(...score)>=11&&Math.abs(score[0]-score[1])>=2;
@@ -1587,6 +1587,8 @@ function directMatch(match,offer,emit,fail){
  const vector=(v,n=3)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<10000);
  function strike(m,source){
   if(paused||source!==turn||m.point!==point||m.shot!==shot+1||![m.p,m.v,m.spin].every(x=>vector(x))||Math.hypot(...m.v)>100||Math.hypot(...m.spin)>1500||Math.abs(m.p[0])>3||Math.abs(m.p[2])>3.8||Math.abs(m.p[1])>2)return;
+  const speed=Math.hypot(...m.v);
+  if(speed>P.ONLINE_LIMIT)m.v=m.v.map(n=>n*P.ONLINE_LIMIT/speed);
   shot++;turn=1-source;
   lastAnchor={last:source,p:m.p,v:m.v,spin:m.spin,serve:shot===1};state({anchor:lastAnchor});
  }
@@ -1620,7 +1622,7 @@ function directMatch(match,offer,emit,fail){
   lastSeen=performance.now();
   if(recovering){recovering=false;resetRemoteMotion();say('接続が戻りました',.7)}
   if(!ready){
-   if(m.type!=='ready'||m.physics!==P.PHYSICS_VERSION||m.side!==other)return fail('対戦相手とバージョンが違います。');
+   if(m.type!=='ready'||m.limit!==30||m.physics!==P.PHYSICS_VERSION||m.side!==other)return fail('対戦相手とバージョンが違います。');
    fast=m.motion===1;poseTime=m.poseTime===1;onlineRtt=40;ready=true;clearTimeout(deadline);emit(match);state();send({type:"ping",time:performance.now()});
    startHeartbeat();return;
   }
@@ -1654,7 +1656,7 @@ function directMatch(match,offer,emit,fail){
   if(closed||link||c.label!=='tt'){c.close();return}
   link=c;
   c.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>8000)return;let msg;try{msg=JSON.parse(e.data)}catch{return}receive(msg)};
-  c.onopen=()=>send({type:'ready',side,motion:1,poseTime:1,physics:P.PHYSICS_VERSION});
+  c.onopen=()=>send({type:'ready',side,limit:30,motion:1,poseTime:1,physics:P.PHYSICS_VERSION});
   c.onclose=c.onerror=()=>{if(!closed)connectionFailed()};
  }
  async function negotiate(){

@@ -2,6 +2,7 @@
 export const PHYSICS_VERSION=6;
 // Rendered dimensions in metres; shared by both clients and the referee.
 export const BLADE_RADIUS=.18,BLADE_HALF_THICKNESS=.011,BALL_RADIUS=.035;
+export const MIN_PADDLE_HEIGHT=-.40;
 export const TABLE_RESTITUTION=.75, PLAYER_NEAR_NET=.13;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>(1-t)*a+t*b;
 export function frontStance(z){return clamp((1.20-z)/.90,0,1)}
@@ -28,7 +29,10 @@ export function solveReturn(x,y,z,sx,sy,dir,destX,depth,wantedSpeed,chance=false
    u[0]+=B*uz*.022*dt;u[1]+=(-A*uz*.022-gravity)*dt;u[2]+=(A*uy-B*ux)*.022*dt;
    q[0]+=u[0]*dt;q[1]+=u[1]*dt;q[2]+=u[2]*dt;
    A*=decay;B*=decay;
-   if(record){peak=Math.max(peak,q[1]);if(oldZ*q[2]<=0&&oldZ!==q[2])net=oldY+(q[1]-oldY)*oldZ/(oldZ-q[2]);if(i<n-1&&q[1]<.035)return null;}
+   if(record){peak=Math.max(peak,q[1]);if(oldZ*q[2]<=0&&oldZ!==q[2])net=oldY+(q[1]-oldY)*oldZ/(oldZ-q[2]);if(i<n-1&&q[1]<BALL_RADIUS){
+    // A low return must clear the edge before entering the table footprint.
+    if(y>=BALL_RADIUS||q[1]<oldY||(Math.abs(q[0])<=.7975&&Math.abs(q[2])<=1.405))return null;
+   }}
   }return {q,u,net,peak};
  }
  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
@@ -150,9 +154,12 @@ export function receiveHeight(target,p,v,incoming,bounces,serving,spin=null){
  const remaining=(serving?2:1)-bounces;
  if(!incoming||v.z<=.05)return {height:base,low:0};
  // Track height independently of lateral aim, then lead the bounce near contact.
- const current=clamp(p.y,.194,.84);
+ // Ease below the playing surface only when clear of the end or side.
+ const clearance=Math.max(Math.abs(target.x)-.7625,Math.abs(target.z)-1.37);
+ const floor=lerp(.194,MIN_PADDLE_HEIGHT,smooth01(clearance/.25));
+ const current=clamp(p.y,floor,.84);
  const predicted=remaining>1?current:arrivalHeight(target,p,v,remaining,spin,current);
- const height=clamp(predicted,.194,.84);
+ const height=clamp(predicted,floor,.84);
  return {height,low:smooth01((.32-height)/.11)};
 }
 function arrivalHeight(target,p,v,remaining,spin,current){
@@ -176,9 +183,10 @@ function arrivalHeight(target,p,v,remaining,spin,current){
  const time=Math.max(0,t);
 
  y+=vy*time-.5*(9.8+sx*vz*.022)*time*time;
- if(y<.025)return current;
+ // A second bounce on the table ends the rally, not a low return.
+ if(y<BALL_RADIUS&&Math.abs(target.z)<=1.39&&Math.abs(target.x)<=.782)return current;
  const lead=(1-smooth01((t+delay-.11)/.24))*smooth01((t+.035)/.035);
- return lerp(current,clamp(y,.194,.84),lead);
+ return lerp(current,clamp(y,MIN_PADDLE_HEIGHT,.84),lead);
 }
 export function humanPaddleStep(T,bat,target,p,v,phase,incoming,bounces,serving,swing,recent,dt,bounds,spin=null){
  const flight=phase==='flight';

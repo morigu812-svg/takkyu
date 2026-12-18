@@ -156,10 +156,16 @@ export function receiveHeight(target,p,v,incoming,bounces,serving,spin=null){
  // Track height independently of lateral aim, then lead the bounce near contact.
  // Ease below the playing surface only when clear of the end or side.
  const clearance=Math.max(Math.abs(target.x)-.7625,Math.abs(target.z)-1.37);
- const floor=lerp(.194,MIN_PADDLE_HEIGHT,smooth01(clearance/.25));
+ // A distant intercept can be below the surface even when the ball
+ // will bounce twice. Only lower the blade once the ball clears the edge.
+ const outside=Math.max(Math.abs(p.x)-.782,p.z-1.39);
+ const dropping=remaining<=0&&v.y<0&&outside>0;
+ const reach=dropping?smooth01(clearance/.25)*smooth01(outside/.10):0;
+ const floor=lerp(.194,MIN_PADDLE_HEIGHT,reach);
  const current=clamp(p.y,floor,.84);
  const predicted=remaining>1?current:arrivalHeight(target,p,v,remaining,spin,current);
- const height=clamp(predicted,floor,.84);
+ // Limit downward anticipation to roughly one frame of fall.
+ const height=clamp(Math.max(predicted,Math.min(.194,current)-.04),floor,.84);
  return {height,low:smooth01((.32-height)/.11)};
 }
 function arrivalHeight(target,p,v,remaining,spin,current){

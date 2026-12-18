@@ -113,9 +113,34 @@ export function chooseStroke(strength,pressure,style,attack,height,random=Math.r
   return {smash:false,drive,speed,sx,sy,depth};
 }
 
-export function returnShot(p,bat,v,spin,observation,strength,style,attack,random=Math.random){
+// At contact either side can use the pace of an incoming smash. Estimate
+// the topspin needed to clear the net, then verify the arc with the game solver.
+// Leave the ball unchanged if a safe fast return is out of reach.
+export function counterSmash(p,v,spin,dir,target,speed){
+  const z=Math.abs(p.z),depth=1.24;
+  if(z<.30)return false;
+  const lift=.268-(p.y*depth+.035*z)/(z+depth);
+  for(const pace of [speed,speed*.80]){
+    const top=clamp((2*lift*pace*pace/(z*depth)-9.8)/(.022*pace),50,172);
+    const shot=solveReturn(p.x,p.y,p.z,dir*top,0,dir,target,depth,pace);
+    if(!shot || shot.u[2]*dir<Math.max(11,speed*.68) || shot.u[2]*dir>speed*1.08)continue;
+    v.set(...shot.u);
+    spin.set(dir*top,0,0);
+    return true;
+  }
+  return false;
+}
+
+export function returnShot(p,bat,v,spin,observation,strength,style,attack,againstSmash=false,random=Math.random){
   const o=observation;
   const pressure=clamp((o.u.length()-3)/12+o.spin.length()/320,0,1);
+  if(againstSmash && random()<.06+strength**1.5*1.06+.08*attack){
+    const x=o.opponent.x+o.motion.x*.08;
+    const side=Math.abs(x)<.08?(random()<.5?-1:1):-Math.sign(x);
+    const target=side*(.36+.23*strength+random()*.08);
+    const speed=12+7*strength+Math.min(3,o.u.length()*.15);
+    if(counterSmash(p,v,spin,1,target,speed))return true;
+  }
   const shot=chooseStroke(strength,pressure,style,attack,p.y,random);
   let destination=(random()-.5)*(.55+strength*.60);
   if(shot.smash || random()<.22+strength*.77){

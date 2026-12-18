@@ -95,11 +95,6 @@ export function makePlayers(T,scene){
    loft(skin,[[.402,.062,.061],[.55,.056,.052]]);
    loft(C.dark,[[.38,.128,.11],[.43,.102,.087],[.488,.082,.074]]);
    loft(gold,[[.474,.087,.078],[.486,.086,.077]]);
-   loft(C.dark,[[-.165,.188,.144],[-.075,.18,.134],[.044,.147,.107]],16);
-   loft(C.trim,[[-.163,.19,.146],[-.145,.19,.146]],16);
-   loft(gold,[[-.14,.19,.146],[-.133,.19,.146]],16);
-   loft(ink,[[.008,.154,.117],[.063,.146,.107]]);
-   loft(gold,[[.05,.149,.11],[.06,.148,.109]]);
    for(const s of [-1,1]){
     oval(C.base,s*.18,.357,0,.068,.068,.094);
     strand(C.trim,[[s*.155,.03,0,.02],[s*.13,.15,0,.032],[s*.176,.34,0,.046]],1.1);
@@ -111,8 +106,16 @@ export function makePlayers(T,scene){
    }
    for(const f of [-1,1]){
     jewel(gold,0,.303,f*.12,.046);jewel(C.light,0,.303,f*.145,.027);
-    jewel(gold,0,.037,f*.119,.025);
+
    }
+  });
+  const hips=part(body,({loft,strand,jewel})=>{
+   loft(C.dark,[[-.165,.188,.144],[-.075,.18,.134],[.044,.147,.107]],16);
+   loft(C.trim,[[-.163,.19,.146],[-.145,.19,.146]],16);
+   loft(gold,[[-.14,.19,.146],[-.133,.19,.146]],16);
+   loft(ink,[[.008,.154,.117],[.063,.146,.107]]);
+   loft(gold,[[.05,.149,.11],[.06,.148,.109]]);
+   for(const f of [-1,1])jewel(gold,0,.037,f*.119,.025);
    // Split coat tails, picked out in contrasting piping.
    for(const s of [-1,1]){
     strand(C.base,[[s*.086,.042,-.107,.065],[s*.111,-.105,-.164,.075],[s*.165,-.267,-.202,.002,C.trim]],.18);
@@ -224,7 +227,7 @@ export function makePlayers(T,scene){
   }
   const shade=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x0a1331,transparent:true,opacity:.34,depthWrite:false}));
   shade.rotation.x=-PI/2;shade.scale.set(.47,.23,1);root.add(shade);
-  return {root,body,head,tail,limbs,shade,side,step:0,vx:0,vz:0};
+  return {root,body,hips,head,tail,limbs,shade,side,step:0,vx:0,vz:0};
  }
  const grip=new V(),shoulder=new V(),joint=new V(),elbow=new V(),hip=new V(),knee=new V(),ankle=new V();
  const axis=new V(),bend=new V(),delta=new V(),torsoUp=new V();
@@ -239,7 +242,80 @@ export function makePlayers(T,scene){
   direction.addScaledVector(axis,-direction.dot(axis)).normalize();
   out.copy(a).lerp(b,.5).addScaledVector(direction,Math.sqrt(Math.max(.001,length*length-d*d*.25)));
  }
- function pose(a,bat,dt,now,ball,show){
+ // The same simulation-time curve drives live play and sampled replays.
+ // Negative time is preparation. At zero the blade is at the real contact.
+ const motion={},swingQ=new T.Quaternion(),swingEuler=new T.Euler();
+ const axisInBlade=new V(),smooth=(lo,hi,t)=>T.MathUtils.smoothstep(t,lo,hi);
+ function opponentStroke(bat,ball,path,elapsed,index){
+  let strike=path.strike,time=elapsed,carry=1;
+  if(!strike&&path.previousStrike){
+   const age=path.sinceStrike+elapsed;
+   if(age<.26&&elapsed<.065){
+    strike=path.previousStrike;time=age;carry=1-smooth(0,.065,elapsed);
+   }
+  }
+  if(!strike){
+   if(path.side!==0||index<0||index+1>=path.count)return null;
+   const dt=path.times[index+1]-path.times[index];
+   const a=path.attr.array;
+   const dz=a[index*3+2]-a[index*3+5];
+   if(dt<=0||dz<=0||ball.z<bat.position.z-.06)return null;
+   // Use only the visible approach and the receiver's current position.
+   time=-Math.max(0,ball.z-bat.position.z-.054)*dt/dz;
+  }
+  if(time<-.25||time>=.26)return null;
+  const x=strike?.x??bat.position.x,y=strike?.y??bat.position.y,z=strike?.z??bat.position.z;
+  // The right-handed opponent faces +Z. Their forehand is on screen left.
+  const fore=1-smooth(-.24,.035,x);
+  const power=clamp(((strike?.speed||9)-4)/16,0,1);
+  const compact=1-.48*smooth(-1.34,-.36,z);
+  const start=smooth(-.25,-.09,time);
+  const recovery=1-smooth(.068,.26-.054*power,time);
+  const weight=start*recovery*carry;
+  if(weight<=0)return null;
+  const load=1-smooth(-.095,.015,time);
+  const finish=smooth(-.012,.079,time);
+  const hipLoad=1-smooth(-.122,-.012,time);
+  const hipFinish=smooth(-.044,.052,time);
+  const turn=lerp(.16+.43*load-.48*finish,.115-.88*load+.66*finish,fore);
+  const hips=lerp(.08+.23*hipLoad-.20*hipFinish,.06-.45*hipLoad+.32*hipFinish,fore);
+  const strength=compact*(strike?.serve ? .68 : 1);
+  motion.weight=weight;
+  motion.fore=fore;
+  motion.load=load;
+  motion.finish=finish;
+  motion.turn=turn*strength;
+  motion.hips=hips*strength;
+  motion.shift=lerp(.044*hipLoad-.048*hipFinish,-.095*hipLoad+.105*hipFinish,fore)*strength;
+  motion.depth=Math.abs(z);
+  motion.stance=x+lerp(-.30,.56,1-smooth(-.47,.39,x))*compact;
+  // Hold the contact anchor as the physical CPU starts its recovery.
+  // A network opponent already supplies their real racket path.
+  const liveRemote=path.remote;
+  if(!liveRemote){
+   const draw=time<0?Math.sin(Math.min(1,-time/.085)*PI*.5):0;
+   const release=time>0?Math.sin(Math.min(1,time/.084)*PI*.5):0;
+   const arc=weight*strength;
+   const lift=lerp(.135,.228,fore)+power*.085;
+   const high=smooth(.30,.50,y);
+   bat.position.x=lerp(bat.position.x,x,weight)+arc*lerp(.073*draw-.235*release,-.155*draw+.36*release,fore);
+   bat.position.y=lerp(bat.position.y,y,weight)+arc*((.19*high-.065)*draw+lift*release);
+   bat.position.z=lerp(bat.position.z,z,weight)+arc*lerp(-.14*draw+.17*release,-.245*draw+.144*release,fore);
+   if(bat.position.z> -1.48)bat.position.y=Math.max(bat.position.y,Math.min(y,.208));
+   swingEuler.set(.29*release-.15*draw,lerp(-1,1,fore)*(.51*draw-.39*release),0,'YXZ');
+   bat.quaternion.multiply(swingQ.setFromEuler(swingEuler).slerp(identity,1-arc));
+  }
+  // Roll the handle towards the wrist, independently of the blade normal.
+  const roll=lerp(-1.14+.33*load-.15*finish,1.03+.28*load-.49*finish,fore);
+  axisInBlade.set(Math.sin(roll),-Math.cos(roll),0).applyQuaternion(swingQ.copy(bat.quaternion).invert());
+  const grip=bat.userData.grip,angle=Math.atan2(axisInBlade.x,-axisInBlade.y);
+  const diff=angle-grip.rotation.z;
+  grip.rotation.z+=weight*Math.atan2(Math.sin(diff),Math.cos(diff));
+  return motion;
+ }
+ const identity=new T.Quaternion();
+
+ function pose(a,bat,dt,now,ball,show,stroke=null){
   const {root,body,head,tail,side}=a;
   if(!show){root.visible=false;return}
   const facing=side?-1:1;
@@ -247,11 +323,13 @@ export function makePlayers(T,scene){
   handle.localToWorld(grip.set(0,-.242,0));
   // Follow with the legs, reach with the arm. The rear foot stays beyond
   // the end line when leaning forward for a very short ball.
-  const depth=Math.abs(bat.position.z),stretch=clamp((1.32-depth)/1.15,0,1);
+  const w=stroke?.weight||0;
+  const depth=lerp(Math.abs(bat.position.z),stroke?.depth??0,w),stretch=clamp((1.32-depth)/1.15,0,1);
   const gx=grip.x*facing,lateral=bat.position.x*facing;
   const offset=side?clamp(.23+lateral*.62,-.19,.46)
     :lerp(-.18,.41,T.MathUtils.smoothstep(lateral,-.32,.045));
-  const tx=(gx-lerp(offset,.35,stretch**3))*facing;
+  // The feet track the hitting zone, not the arcing racket head.
+  const tx=lerp((gx-lerp(offset,.35,stretch**3))*facing,stroke?.stance??0,w);
   const tz=facing*Math.max(1.74,depth+.53),follow=1-Math.exp(-dt*14);
   const oldX=root.position.x,oldZ=root.position.z;
   if(!root.visible||dt>.14){root.position.set(tx,0,tz);a.vx=a.vz=0;}
@@ -268,10 +346,17 @@ export function makePlayers(T,scene){
   root.updateMatrixWorld(true);root.worldToLocal(grip);
   const breathing=.007*Math.sin(now*.003+side);
   const low=clamp((.31-bat.position.y)*2.9,0,1);
-  const lean=.30+.93*stretch+.075*low;
+  const lean=.30+.93*stretch+.075*low+w*(.09*(stroke?.load||0)-.085*(stroke?.finish||0));
   body.position.set(0,.033-.041*low+.132*stretch+breathing+.023*stride*Math.cos(2*a.step),.46*stretch);
   const twist=clamp((grip.x+.14)*.74,-.24,.42);
-  body.rotation.set(lean,twist*(1-stretch)+.28*stretch,clamp(a.vx*.037,-.12,.12),'YXZ');
+  const turn=lerp(twist*(1-stretch)+.28*stretch,stroke?.turn??0,w);
+  const pelvis=lerp(turn,stroke?.hips??0,w);
+  if(w){
+   body.position.x+=stroke.shift*w;
+   body.position.y+=w*(.046*stroke.finish-.054*stroke.load);
+  }
+  body.rotation.set(lean,turn,clamp(a.vx*.037,-.12,.12)-w*(stroke?.shift||0)*.85,'YXZ');
+  a.hips.rotation.y=pelvis-turn;
   body.scale.y=1+.19*stretch;
   // Bring the shoulder forward for a reach without stretching the arm.
   shoulder.set(-.18,.354*body.scale.y,0).applyQuaternion(body.quaternion).add(body.position);
@@ -284,7 +369,7 @@ export function makePlayers(T,scene){
   head.position.copy(body.position).add(torsoUp);
   const gaze=(ball.x-root.position.x)*-facing;
   head.rotation.set(.08+stretch*.16+clamp((head.position.y-ball.y)*.22,-.24,.14),clamp(gaze*.45,-.48,.48),a.vx*.028,'YXZ');
-  tail.rotation.set(.10+a.vz*.10+.05*Math.sin(now*.005),a.vx*.14,.12*Math.sin(now*.004)+a.vx*.20);
+  tail.rotation.set(.10+a.vz*.10+.05*Math.sin(now*.005),a.vx*.14-w*turn*.33,.12*Math.sin(now*.004)+a.vx*.20+w*turn*.19);
   a.shade.position.set(0,-.761,0);
   for(const limb of a.limbs){
    const {s,upper,fore,hand,thigh,shin,shoe}=limb;
@@ -293,7 +378,13 @@ export function makePlayers(T,scene){
     joint.copy(grip);
     hand.quaternion.copy(root.quaternion).invert().multiply(bat.quaternion).multiply(handle.quaternion);
    }else{
-    joint.set(.335,.246+breathing,.17-.24*stretch).applyQuaternion(body.quaternion).add(body.position);
+    joint.set(.335,.246+breathing,.17-.24*stretch);
+    if(w){
+     joint.x+=w*(.08*stroke.load-.075*stroke.finish);
+     joint.y+=w*(.08*stroke.load-.055*stroke.finish);
+     joint.z-=w*.12*stroke.finish;
+    }
+    joint.applyQuaternion(body.quaternion).add(body.position);
     hand.rotation.set(.37,0,-.27);
    }
    // Protract the striking shoulder for the final few centimetres.
@@ -302,16 +393,27 @@ export function makePlayers(T,scene){
     const reach=delta.length();
     if(reach>.72)shoulder.addScaledVector(delta,Math.min(.094,reach-.72)/reach);
    }
-   hinge(elbow,shoulder,joint,bend.set(s*.82,-1,-.32),.325);
+   bend.set(s*.82,-1,-.32);
+   if(w&&s<0){
+    // Backhand leads with the elbow, forehand opens from the right hip.
+    bend.x-=w*.48*stroke.fore;
+    bend.z+=w*((1-stroke.fore)*1.55-.34*stroke.load);
+    bend.y+=w*.55*stroke.finish;
+   }
+   hinge(elbow,shoulder,joint,bend,.325);
    link(upper,shoulder,elbow);link(fore,elbow,joint);hand.position.copy(joint);
-   hip.set(s*.085,-.064,0).add(body.position);
+   hip.set(s*.085,-.064,0).applyAxisAngle(up,pelvis*w).add(body.position);
    hip.z=Math.min(hip.z,endLine-.055);
    const beat=s*Math.sin(a.step),lift=stride*Math.max(0,s*Math.cos(a.step));
    ankle.set(s*.238-beat*a.vx*.043,-.719+lift*.081,s*.094-beat*a.vz*.063+.12*stretch*s);
-   hinge(knee,hip,ankle,bend.set(s*.41,0,1),.411);
+   if(w){
+    ankle.z+=s*w*(.065*stroke.fore-.046*(1-stroke.fore));
+    if(s<0)ankle.y+=.042*w*stroke.finish*stroke.fore;
+   }
+   hinge(knee,hip,ankle,bend.set(s*.41+pelvis*w*.5,0,1),.411);
    knee.z=Math.min(knee.z,endLine-.086);
    link(thigh,hip,knee);link(shin,knee,ankle);
-   shoe.position.copy(ankle);shoe.rotation.set(lift*.26,s*.32,0);
+   shoe.position.copy(ankle);shoe.rotation.set(lift*.26+(s<0 && w ? .18*stroke.finish : 0),s*.32+pelvis*w*.32,0);
   }
  }
  const near=make(0),far=make(1);
@@ -359,9 +461,10 @@ export function makePlayers(T,scene){
   out.x*=camera.aspect*.5;out.y*=.5;
   out.z=r*camera.projectionMatrix.elements[5]*.5/Math.max(.1,-delta.copy(position).applyMatrix4(camera.matrixWorldInverse).z);
  }
- return function update(player,cpu,ball,camera,renderer,dt,now,active,replay){
+ return function update(player,cpu,ball,camera,renderer,dt,now,active,replay,path=null,time=0,index=-1){
   pose(near,player,dt,now,ball,active&&replay&&player.visible);
-  pose(far,cpu,dt,now,ball,active&&cpu.visible);
+  const stroke=active&&cpu.visible&&path?opponentStroke(cpu,ball,path,time,index):null;
+  pose(far,cpu,dt,now,ball,active&&cpu.visible,stroke);
   depthCue(player,active&&!replay&&player.visible);
   if(!active)return;
   renderer.getDrawingBufferSize(view);

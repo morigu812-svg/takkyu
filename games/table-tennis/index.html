@@ -190,7 +190,7 @@
 #careerRankOverlay .roadRail button[aria-pressed=true]{border-color:var(--rank);background:#254f99;box-shadow:0 0 12px var(--rank)}
 .roadRail svg{width:76px}
 .roadRail small{color:var(--rank);font-size:12px}
-.roadRail .locked svg{filter:saturate(.48);opacity:.74}
+.roadRail .locked svg{filter:saturate(.88);opacity:.90}
 .roadNote{font-size:13px;line-height:1.55;padding:0 12px;color:#d6eaff}
 #careerRankOverlay .careerRankList{flex:1;min-height:0;max-height:none;overflow:auto;padding:12px max(10px,calc((100% - 840px)/2))}
 @media(orientation:landscape) and (max-height:650px){
@@ -760,19 +760,59 @@ function careerPanel(){let box=$('careerPanel');if(!box){box=document.createElem
  rankButton.style.setProperty('--rank',d.color);
  rankButton.textContent=d.name+'　'+d.score+' RP ｜ 世界 '+career.rank()+'位 ›';rankButton.onclick=openCareerRanks;if(!rankButton.parentNode)box.append(rankButton);box.querySelector('.careerPlay')?.remove();}
 function careerMatchName(e){return e.name+'・'+(e.phase==='groups'?'予選リーグ 第'+(e.played.length+1)+'戦':e.phase==='repechage'?'敗者復活戦':e.bracket.length===8?'準々決勝':e.bracket.length===4?'準決勝':'決勝');}
-function divisionBadge(i){
- const color=TableCareer.divisions[i][2];
- const wing='<path d="M55 56 5 30 15 59 49 75M48 83 19 67 29 87 61 103" fill="'+color+'" stroke="#07193c" stroke-width="5"/>';
- return `<svg aria-hidden="true" viewBox="0 0 200 158">
- ${i>=2?wing+'<g transform="translate(200 0) scale(-1 1)">'+wing+'</g>':''}
- <path fill="${color}" stroke="#07193c" stroke-width="6" d="M100 12 161 42 151 110 100 151 49 110 39 42Z"/>
- <path fill="#fff" opacity=".55" d="M100 16 43 44 53 104 64 53Z"/>
- <path fill="#07193c" opacity=".32" d="M100 16 157 44 147 108 100 146Z"/>
- <path fill="#102558" stroke="#08122e" stroke-width="4" d="M100 32 142 53 135 100 100 128 65 100 58 53Z"/>
- <g transform="rotate(40 100 80)" stroke="#071633" stroke-width="4"><rect x="92" y="80" width="16" height="41" rx="4" fill="white"/><ellipse cx="100" cy="67" rx="24" ry="28" fill="${color}"/><path d="M80 77H120" stroke="white"/></g>
- <circle cx="124" cy="96" r="11" fill="white" stroke="#071633" stroke-width="4"/>
- ${i>=4?'<path d="M72 33 65 8 87 20 100 3 113 20 135 8 128 33Z" stroke="#081533" stroke-width="4" fill="'+color+'"/>':''}
- ${Array.from({length:i+1},(_,n)=>'<path transform="translate('+(100+(n-i/2)*10)+' 130)" d="M0 -6 4 0 0 6 -4 0Z" fill="white" stroke="#152957"/>').join('')}
+function divisionBadge(i,slot='rail'){
+ const [light,mid,dark,gem]=[
+  ['#ffe1ad','#e88742','#773522','#ffad61'],['#f4feff','#b3cce7','#455983','#9aeaff'],
+  ['#fffac0','#ffbf22','#a44b05','#ffed64'],['#deffff','#30dbff','#2046b5','#73ffff'],
+  ['#e3fff7','#21e5b6','#00635f','#bcff51'],['#ffeaff','#ba70ff','#5022af','#ff80eb'],
+  ['#ffe2bf','#ff3861','#880c57','#ffcf54'],['#fffde2','#ffd55a','#ad510e','#76faff']
+ ][i];
+ const id='crest-'+slot+i,ink='#050e28',metal='url(#'+id+'m)',core='url(#'+id+'c)';
+ const path=(d,fill,stroke='none',w=1)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+ const both=part=>part+'<g transform="translate(200 0) scale(-1 1)">'+part+'</g>';
+ const wing=[
+ 'M53 58 28 48 37 83 61 97Z',
+ 'M58 56 19 32 31 72 21 67 39 97 64 106Z',
+ 'M61 56 7 28 19 63 33 72 18 68 29 88 58 103Z',
+ 'M64 52 35 19 38 49 7 36 31 82 24 91 62 111Z',
+ 'M64 51 18 10 28 48 6 40 23 78 39 85 26 91 58 116Z',
+ 'M67 54 38 8 33 41 4 20 16 64 31 76 13 70 29 97 65 119Z',
+ 'M63 55 31 6 30 42 5 16 16 66 31 79 12 71 24 98 63 126Z',
+ 'M71 53 36 6 31 32 4 9 11 52 29 72 7 62 22 97 66 125Z'
+ ][i];
+ const shield=[
+ 'M100 18 151 43 146 99 100 141 54 99 49 43Z',
+ 'M100 12 155 42 144 109 100 141 56 109 45 42Z',
+ 'M100 14 130 29 155 31 148 99 100 145 52 99 45 31 70 29Z',
+ 'M100 7 158 64 100 147 42 64Z',
+ 'M100 14 152 33 143 64 156 85 100 146 44 85 57 64 48 33Z',
+ 'M100 14 155 39 150 80 160 91 100 146 40 91 50 80 45 39Z',
+ 'M100 14 158 32 149 98 100 145 51 98 42 32Z',
+ 'M100 10 156 34 151 76 163 93 100 148 37 93 49 76 44 34Z'
+ ][i];
+ const inset=(scale,body)=>`<g transform="translate(100 76) scale(${scale}) translate(-100 -76)">${body}</g>`;
+ const jewel=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r})">`+path('M0 -1.25 1 0 0 1.25 -1 0Z',gem,ink,.22)+path('M0 -1.14 0 0 -1 0Z','white')+path('M0 0 1 0 0 1.14Z',dark)+'</g>';
+ const paddle=path('M91 80H109L106 115H94Z',metal,ink,4)+
+ '<ellipse cx="100" cy="62" rx="23" ry="26" fill="'+ink+'" stroke="'+ink+'" stroke-width="6"/><ellipse cx="100" cy="62" rx="23" ry="26" fill="'+mid+'"/>'+
+ path('M77 62Q78 32 107 37L80 74Z',light)+path('M93 87 123 57Q125 89 93 87Z',dark)+path('M80 70H120L118 75H82Z',ink)+path('M82 60Q85 39 104 40Q92 44 82 60Z','white');
+ const crown=path('M70 36 60 9 85 23 100 3 115 23 140 9 130 36 100 29Z',i===6?'#ffce54':metal,ink,4)+jewel(100,20,7);
+ return `<svg aria-hidden="true" viewBox="0 0 200 158" stroke-linejoin="round">
+ <defs>
+ <linearGradient id="${id}m" x2="32%" y2="100%"><stop stop-color="${mid}"/><stop offset=".25" stop-color="${light}"/><stop offset=".48" stop-color="${mid}"/><stop offset=".5" stop-color="${dark}"/><stop offset=".79" stop-color="${mid}"/><stop offset="1" stop-color="${light}"/></linearGradient>
+ <radialGradient id="${id}c" cy="25%" r="77%"><stop stop-color="${i===7?'#3388d5':dark}"/><stop offset="1" stop-color="#080e2b"/></radialGradient>
+ </defs>
+ ${both(path(wing,metal,ink,5)+path('M34 54 61 70 61 80Z',light)+(i>=2?path('M25 79 59 92 59 100Z',dark):'')+(i>=5?path('M12 34 56 69 51 77Z',gem):''))}
+ ${path(shield,metal,ink,6)}
+ ${inset(.94,path(shield,'none',light,2))}
+ ${inset(.81,path(shield,core,ink,5))}
+ ${inset(.75,path(shield,'none',mid,2))}
+ ${both(path('M42 97 88 120 100 141 58 119Z',metal,ink,3))}
+ ${i>=5?crown:i===3?jewel(100,21,11):jewel(100,26,6)}
+ <g transform="rotate(42 100 76)">${paddle}</g>
+ <circle cx="119" cy="94" r="13" fill="${gem}" stroke="${ink}" stroke-width="4"/><circle cx="116" cy="91" r="8" fill="white"/>
+ ${jewel(100,130,i>=4?12:8)}
+ ${i>=4?both(jewel(48,84,8)):''}
+ ${i===7?both(path('M26 5 29 17 39 20 29 23 26 35 23 23 13 20 23 17Z','#fff')):''}
  </svg>`;
 }
 function openCareerRanks(){
@@ -785,7 +825,7 @@ function openCareerRanks(){
  close.onclick=()=>{careerRankRequested=false;overlay.remove()};
  hero.style.setProperty('--rank',d.color);
  const next=d.next?'次の'+d.next+'まで '+d.left+' RP':'最高ランク到達';
- hero.innerHTML=divisionBadge(d.i)+'<h2>'+d.name+'</h2><small>世界 '+career.rank()+'位　｜　'+next+'</small><div class="roadMeter"><i style="width:'+d.progress*100+'%"></i><b>'+d.score+(d.next?' / '+(d.score+d.left):'')+' RP</b></div>';
+ hero.innerHTML=divisionBadge(d.i,'hero')+'<h2>'+d.name+'</h2><small>世界 '+career.rank()+'位　｜　'+next+'</small><div class="roadMeter"><i style="width:'+d.progress*100+'%"></i><b>'+d.score+(d.next?' / '+(d.score+d.left):'')+' RP</b></div>';
  function select(i){
   const [name,min]=TableCareer.divisions[i];
   Array.from(rail.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));

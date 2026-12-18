@@ -202,7 +202,22 @@
  .roadRail svg{width:54px}
  #careerRankOverlay .road{gap:6px}
 }
-</style><div id="court"></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
+
+#pinDock{position:absolute;z-index:5;left:max(10px,env(safe-area-inset-left));bottom:40px;touch-action:manipulation}
+#pinDock[hidden],#pinTray[hidden],.pinPop[hidden]{display:none!important}
+#pinDock button{padding:3px;margin:0;background:#0b2043ee;border:1px solid #74eaff;border-radius:14px;color:white;font:bold 10px system-ui;display:grid;justify-items:center;gap:2px;touch-action:manipulation}
+#pinDock #pinToggle{width:50px;height:50px;border-radius:50%}
+#pinToggle:disabled{opacity:.5}
+#pinTray{position:absolute;left:0;bottom:55px;display:grid;grid-template-columns:repeat(3,76px);gap:5px;background:#061630f5;border:1px solid #579ed9;padding:7px;border-radius:16px}
+#pinTray button{width:76px;border-color:#345882}
+#pinDock button:active{background:#2862a8}
+#pinDock svg{width:42px;height:42px}
+.pinPop{position:absolute;z-index:4;left:12px;display:flex;align-items:center;pointer-events:none;font:700 11px system-ui;color:white}
+.pinPop svg{width:clamp(48px,9vmin,78px);filter:drop-shadow(0 3px 3px #02143199)}
+.pinPop span{background:#041632dc;padding:5px 7px;border-radius:8px}
+#theirPin{top:74px}#myPin{bottom:44px;left:65px}
+@media(prefers-reduced-motion:no-preference){.pinPop svg{animation:pinJump .32s ease-out}@keyframes pinJump{from{transform:scale(.25) rotate(-22deg)}65%{transform:scale(1.16) rotate(6deg)}to{transform:none}}}
+</style><div id="court"></div><div id="pinDock" hidden><div id="pinTray" hidden></div><button id="pinToggle" type="button" aria-label="ピンズ" aria-controls="pinTray" aria-expanded="false"></button></div><div id="myPin" class="pinPop" hidden></div><div id="theirPin" class="pinPop" role="status" hidden></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
   <header class="menuHero"><button type="button" id="menuBack" hidden aria-label="メニューに戻る">‹ メニュー</button><button type="button" id="onlineCancel" hidden aria-label="オンラインを閉じる">‹ メニュー</button><h1 id="menuHeading">卓球</h1><svg class="courtArt" aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid meet">
 <defs>
@@ -434,6 +449,8 @@ function lowReceiveStance(){if(phase!=='flight'||last!==1||v.z<=0||bounces<(serv
 function serveVelocity(side,desiredSpin=null){P.serveShot(p,v,spin,side,desiredSpin)}
 let netRecovery=0,netRoll=0,machineHits=0;function clearResult(){ $("resultNext").hidden=true; $('result').hidden=true;$('resultBack').hidden=true;pointFx.hide();}
 function dismissPoint(e){
+ if($('pinDock').contains(e.target))return;
+ if(!$('pinTray').hidden)pinMenu(false);
  if($('hitSwitchLabel').contains(e.target))return;
  if(!pointFx.hide())return;
  crowdStart=-Infinity;
@@ -859,8 +876,8 @@ function drawHitLines(){
 const replayBall=new T.Mesh(new T.SphereGeometry(.035,16,12),new T.MeshStandardMaterial({color:0xffffff,emissive:0x777777}));replayBall.visible=false;scene.add(replayBall);const spinMarkCanvas=document.createElement('canvas');spinMarkCanvas.width=512;spinMarkCanvas.height=256;const sm=spinMarkCanvas.getContext('2d');sm.fillStyle='#ffffff';sm.fillRect(0,0,512,256);sm.fillStyle='#173e88';for(let i=0;i<4;i++){sm.fillRect(i*128+8,0,22,256);sm.beginPath();sm.ellipse(i*128+74,128,19,34,0,0,Math.PI*2);sm.fill()}sm.fillStyle='#ef6531';sm.fillRect(0,115,512,19);const spinMarkTexture=new T.CanvasTexture(spinMarkCanvas);spinMarkTexture.colorSpace=T.SRGBColorSpace;replayBall.material.map=spinMarkTexture;replayBall.material.emissive.setHex(0x222222);const replaySpinRotation=new T.Quaternion();let replaySpinPhase=0;
 const replaySpinGroup=new T.Group();scene.add(replaySpinGroup);replaySpinGroup.visible=false;const replaySpinAxis=new T.Vector3(),replaySpinUp=new T.Vector3(0,1,0);const replaySpinRotor=new T.Group();replaySpinGroup.add(replaySpinRotor);const replaySpinRadius=.125;const replaySpinArc=new T.Mesh(new T.TorusGeometry(replaySpinRadius,.004,8,48,Math.PI*.64),new T.MeshBasicMaterial({color:0xffd83e,depthTest:false,depthWrite:false}));replaySpinArc.rotation.x=-Math.PI/2;replaySpinArc.renderOrder=30;replaySpinRotor.add(replaySpinArc);const replaySpinTip=new T.Mesh(new T.ConeGeometry(.016,.038,12),new T.MeshBasicMaterial({color:0xffd83e,depthTest:false,depthWrite:false}));const replaySpinEnd=Math.PI*.64;replaySpinTip.position.set(Math.cos(replaySpinEnd)*replaySpinRadius,0,-Math.sin(replaySpinEnd)*replaySpinRadius);replaySpinTip.quaternion.setFromUnitVectors(replaySpinUp,new T.Vector3(-Math.sin(replaySpinEnd),0,-Math.cos(replaySpinEnd)));replaySpinTip.renderOrder=31;replaySpinRotor.add(replaySpinTip);for(let i=1;i<3;i++){const segment=new T.Group();segment.rotation.y=i*Math.PI*2/3;segment.add(replaySpinArc.clone(),replaySpinTip.clone());replaySpinRotor.add(segment);}
 function updateReplaySpin(t,j,k,f,dt){const s=t.spinSamples;replaySpinAxis.set(T.MathUtils.lerp(s[j],s[k],f),T.MathUtils.lerp(s[j+1],s[k+1],f),T.MathUtils.lerp(s[j+2],s[k+2],f));const magnitude=replaySpinAxis.length(),rpm=Math.round(magnitude*60/(2*Math.PI));replaySpinGroup.visible=rpm>=5;replaySpinGroup.position.copy(replayBall.position);if(magnitude>1e-6){replaySpinAxis.normalize();replaySpinGroup.quaternion.setFromUnitVectors(replaySpinUp,replaySpinAxis);const elapsed=dt*Number($('replayRate').value);const angle=magnitude*elapsed;replaySpinRotation.setFromAxisAngle(replaySpinAxis,angle);replayBall.quaternion.premultiply(replaySpinRotation);replaySpinPhase=(replaySpinPhase+Math.min(magnitude*.38,15)*elapsed)%(Math.PI*2);replaySpinRotor.rotation.y=replaySpinPhase;}$('replaySpin').textContent='回転：'+rpm+' rpm'+(rpm<5?'（ほぼ無回転）':'');}
-function stopReplay(){if(!replaying)return;replaying=false;replayBall.visible=false;replaySpinGroup.visible=false;if(replayCameraBackup){camera.position.copy(replayCameraBackup.pos);camera.quaternion.copy(replayCameraBackup.rot);camera.updateMatrixWorld(true);player.position.copy(replayCameraBackup.bat);cpu.position.copy(replayCameraBackup.cpu);player.quaternion.copy(replayCameraBackup.batQ);cpu.quaternion.copy(replayCameraBackup.cpuQ);ball.visible=replayCameraBackup.visible;replayCameraBackup=null}$("replayPlay").textContent="▶ 再生"}
-function beginReplay(){if(!reviewEntry||!feedPaused)return;if(replaying){stopReplay();return}replayPaths=pathsForEntry(reviewEntry);if(!replayPaths.length)return;replayElapsed=0;replaySpinPhase=0;replayBall.quaternion.identity();replayCameraBackup={pos:camera.position.clone(),rot:camera.quaternion.clone(),bat:player.position.clone(),cpu:cpu.position.clone(),batQ:player.quaternion.clone(),cpuQ:cpu.quaternion.clone(),visible:ball.visible};replaying=true;replayBall.visible=true;ball.visible=false;$("replayPlay").textContent="■ 停止"}
+function stopReplay(){if(!replaying)return;replaying=false;if(onlineActive)resetPins(true);replayBall.visible=false;replaySpinGroup.visible=false;if(replayCameraBackup){camera.position.copy(replayCameraBackup.pos);camera.quaternion.copy(replayCameraBackup.rot);camera.updateMatrixWorld(true);player.position.copy(replayCameraBackup.bat);cpu.position.copy(replayCameraBackup.cpu);player.quaternion.copy(replayCameraBackup.batQ);cpu.quaternion.copy(replayCameraBackup.cpuQ);ball.visible=replayCameraBackup.visible;replayCameraBackup=null}$("replayPlay").textContent="▶ 再生"}
+function beginReplay(){if(!reviewEntry||!feedPaused)return;if(replaying){stopReplay();return}replayPaths=pathsForEntry(reviewEntry);if(!replayPaths.length)return;replayElapsed=0;replaySpinPhase=0;replayBall.quaternion.identity();replayCameraBackup={pos:camera.position.clone(),rot:camera.quaternion.clone(),bat:player.position.clone(),cpu:cpu.position.clone(),batQ:player.quaternion.clone(),cpuQ:cpu.quaternion.clone(),visible:ball.visible};replaying=true;if(onlineActive)resetPins(false);replayBall.visible=true;ball.visible=false;$("replayPlay").textContent="■ 停止"}
 const replayNextQ=new T.Quaternion(),replayBatPos=new T.Vector3();
 const replayStroke={path:null,time:0,index:0};
 function replayRotation(bat,samples,i,f){
@@ -1030,6 +1047,44 @@ function renderRemote(now,dt){
  cpu.position.lerp(onlineCpuTarget,mix);cpu.quaternion.slerp(onlineRemoteRotation,mix);
 }
 // 利用者指定：初回接続後は対応ロビーと対戦にWebRTC DataChannelを使用。WebSocketは使わない。
+const pinFaces=[
+ ['ナイス！','#ffbe34','<path d="M17 29q5-10 10 0m10 0q5-10 10 0"/><path fill="#602044" d="M19 36h26q-13 24-26 0Z"/><path fill="#fff296" d="m49 3 3 7 8 2-8 3-3 7-3-7-7-3 7-2Z"/>'],
+ ['ありがとう','#ff8fb7','<path fill="#fc285e" stroke-width="2" d="M22 34 13 24Q11 15 22 20Q33 15 31 24ZM42 34 33 24Q31 15 42 20Q53 15 51 24Z"/><path d="M24 39q8 10 16 0"/>'],
+ ['びっくり','#94eaff','<g fill="white"><circle cx="22" cy="25" r="8"/><circle cx="42" cy="25" r="8"/></g><path d="M22 24v2m20-2v2"/><ellipse fill="#782952" cx="32" cy="43" rx="5" ry="7"/><path d="M53 6v7m0 5v.5"/>'],
+ ['くやしい','#ad9aff','<path stroke="#48ceff" stroke-width="8" d="M19 30v16m26-16v16"/><path d="m15 23 11 6-11 2m34-8-11 6 11 2M25 45q7-10 14 0"/>'],
+ ['燃えてる！','#ff8045','<path fill="#ffd742" d="M21 12Q16 5 26 8L32 2l5 6 8-3-2 10"/><path d="m14 23 13 6m10 0 13-6M22 28v4m20-4v4"/><path fill="white" d="M19 38h26q-8 17-26 0Z"/>'],
+ ['グッドゲーム','#74eab9','<path fill="#172045" d="M10 22h44l-4 11q-9 7-16-6h-4q-7 13-16 6Z"/><path stroke="white" stroke-width="2" d="m17 29 4-4m20 4 4-4"/><path d="M26 41q10 6 15-2"/>']
+];
+function pinIcon(i){
+ const [,color,face]=pinFaces[i];
+ return `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#141733" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="33" r="28" fill="white" stroke="white" stroke-width="5"/><circle cx="32" cy="33" r="27" fill="${color}"/><path stroke="white" opacity=".7" d="M14 19q6-8 16-8"/><path stroke="#211443" opacity=".23" stroke-width="5" d="M15 47q19 17 36-4"/>${face}</svg>`;
+}
+const pinDock=$('pinDock'),pinTray=$('pinTray'),pinToggle=$('pinToggle');
+let pinCooldown;
+const pinTimers=[];
+function pinMenu(open){
+ pinTray.hidden=!open;pinToggle.setAttribute('aria-expanded',String(open));
+}
+function resetPins(show){
+ pinDock.hidden=!show;pinMenu(false);clearTimeout(pinCooldown);pinToggle.disabled=false;
+ for(const id of ['myPin','theirPin']){clearTimeout(pinTimers[id]);$(id).hidden=true}
+}
+function popPin(i,mine){
+ if(!onlineActive||replaying||!Number.isInteger(i)||!pinFaces[i])return;
+ const id=mine?'myPin':'theirPin',el=$(id);
+ el.innerHTML=pinIcon(i)+'<span>'+(mine?'自分':'相手')+'・'+pinFaces[i][0]+'</span>';
+ el.hidden=false;clearTimeout(pinTimers[id]);pinTimers[id]=setTimeout(()=>el.hidden=true,2000);
+}
+pinToggle.innerHTML=pinIcon(0);pinToggle.onclick=()=>pinMenu(pinTray.hidden);
+pinFaces.forEach(([name],i)=>{
+ const b=document.createElement('button');b.type='button';b.innerHTML=pinIcon(i)+'<span>'+name+'</span>';
+ b.onclick=()=>{pinMenu(false);if(onlineActive&&!replaying&&!pinToggle.disabled)onlineSend({type:'pin',id:i})};
+ pinTray.append(b);
+});
+function handlePin(m,mine){
+ popPin(m.id,mine);
+ if(mine){pinToggle.disabled=true;clearTimeout(pinCooldown);pinCooldown=setTimeout(()=>pinToggle.disabled=false,2200)}
+}
 function transportPeer(){return lobbyPeer();}
 if(window.GameTutorial?.training)startTutorial();
 function directMatch(match,token,emit,fail,bridge){
@@ -1116,8 +1171,13 @@ function directMatch(match,token,emit,fail,bridge){
   shot++;turn=1-source;
   lastAnchor={last:source,p:m.p,v:m.v,spin:m.spin,serve:shot===1};state({anchor:lastAnchor});
  }
+ let sentPin=-Infinity,receivedPin=-Infinity;
  function local(m){
   if(!ready||closed||awaitingSync||recovering)return;
+  if(m.type==='pin'){
+   if(!Number.isInteger(m.id)||!pinFaces[m.id]||performance.now()-sentPin<2200)return;
+   sentPin=performance.now();send({type:'pin',id:m.id});handlePin(m,true);return;
+  }
   if(m.type==='input'){
    if(paused)return;
    if(fast&&motion?.readyState==='open'){
@@ -1144,6 +1204,12 @@ function directMatch(match,token,emit,fail,bridge){
    if(m.type!=='ready'||m.physics!==P.PHYSICS_VERSION||m.side!==other)return fail('対戦相手とバージョンが違います。');
    fast=m.motion===1;poseTime=m.poseTime===1;onlineRtt=40;ready=true;clearTimeout(deadline);abort.abort();emit(match);state();send({type:"ping",time:performance.now()});
    clearTimeout(relayTimer);startHeartbeat();return;
+  }
+  if(m.type==='pin'){
+   if(Number.isInteger(m.id)&&pinFaces[m.id]&&performance.now()-receivedPin>=2000){
+    receivedPin=performance.now();handlePin(m,false);
+   }
+   return;
   }
   if(m.type==='ping')send({type:'pong',time:m.time});
   if(m.type==='pong'&&Number.isFinite(m.time)){const measured=clamp(performance.now()-m.time,1,1000);onlineRtt=onlineRtt*.72+measured*.28;}
@@ -1374,7 +1440,7 @@ else if(m.type==='lobby_list'&&onlineWaiting){lobbyPlayers=Array.isArray(m.playe
 else if((m.type==='invite_received'||m.type==='invite_sent')&&onlineWaiting){lobbyPending=false;lobbyInvite={id:m.id,name:m.name,direction:m.type==='invite_received'?'in':'out'};onlineLabel('');renderLobby();}
 else if(m.type==='invite_closed'&&onlineWaiting){if(lobbyInvite?.id===m.id)lobbyInvite=null;lobbyPending=false;onlineLabel(m.message||'招待が終了しました');renderLobby();}
 else if(m.type==='lobby_error'&&onlineWaiting){if(!lobbyJoined){onlineLeave();openOnlineLobby();}lobbyPending=false;onlineLabel(m.message||'対戦できません');renderLobby();}
-else if(m.type==='matched'){if(!onlineWaiting||active){onlineSend({type:'leave'});return}onlineWaiting=false;friendRequest=null;$('onlineCancel').hidden=true;$('onlineLobby').hidden=true;resetLobby();onlineSide=m.side;resetRemoteMotion();onlineState=null;onlinePoint=-1;onlineShot=-1;onlineLastInput=null;onlineElapsed=0;onlinePending=null;onlineBlockedShot=-1;onlineLocalEnded=false;onlineEndLogged=false;onlineAcc=0;onlineAwaitServe=true;onlineFrame.endShown=-1;ball.quaternion.identity();onlineSent=0;feedPaused=false;held=false;inputSamples=[];swipe.set(0,0,0);ball.visible=true;onlineActive=true;active=true;tutorial=false;mode='online';worldTourActive=tournamentActive=false;points=[0,0];games=[0,0];resetLoose();clearTrails();resetShotLog();clearResult();$('menu').hidden=true;$('shotLog').hidden=false;$('smashRank').hidden=true;$('feedPause').hidden=true;$('athleteNames').hidden=false;$('athleteNames').textContent=onlineNickname+' VS '+m.opponent;cpu.visible=true;feeder.visible=false;phase='flight';target.set(0,bladeHeight(1.52),1.52);player.position.copy(target);player.rotation.set(0,0,0);cpu.position.set(0,.32,-1.52);cpu.rotation.set(0,0,0);p.set(0,.4,1.24);v.set(0,0,0);spin.set(0,0,0);resetOnlineBallVisual();resize();onlineEnsureRackets();hud();say('対戦開始！',.5);}else if(m.type==='state'&&onlineActive){if(m.physics!==P.PHYSICS_VERSION){returnToMenu();onlineLabel('物理演算のバージョンが違います。再読み込みしてください。');return}onlineApplyState(m);}else if(m.type==='opponent_left'&&onlineActive){returnToMenu();onlineLabel('相手が退出しました。');}};ws.onclose=()=>{if(onlineSocket!==ws)return;if(onlineActive){returnToMenu();onlineLabel('通信が切断されました。');return}if(!onlineWaiting)return;resetLobby();onlineFailures++;if(onlineFailures>=3){onlineLeave();$('onlineCount').textContent='● 今オンライン：取得できません（対戦ボタンで再接続）';onlineLabel('通信できません。時間をおいてお試しください。');return}$('onlineCount').textContent='● 今オンライン：接続待ち';if(!document.hidden)onlineReconnect=setTimeout(onlineConnect,onlineFailures===1?15000:60000)};ws.onerror=()=>{}}function onlineLeave(){clearTimeout(onlineReconnect);onlineReconnect=null;friendRequest=null;const ws=onlineSocket;onlineSocket=null;if(ws)ws.close();$('onlineCount').textContent='● オンライン対戦を選ぶと接続します';onlineActive=false;onlineState=null;onlinePending=null;onlineAcc=0;onlineElapsed=0;onlineAwaitServe=false;onlineWaiting=false;$('onlineLobby').hidden=true;resetLobby();ball.quaternion.identity();document.body.classList.remove('tt-online');showMenuView();onlineLabel('');}
+else if(m.type==='matched'){if(!onlineWaiting||active){onlineSend({type:'leave'});return}onlineWaiting=false;friendRequest=null;$('onlineCancel').hidden=true;$('onlineLobby').hidden=true;resetLobby();onlineSide=m.side;resetRemoteMotion();onlineState=null;onlinePoint=-1;onlineShot=-1;onlineLastInput=null;onlineElapsed=0;onlinePending=null;onlineBlockedShot=-1;onlineLocalEnded=false;onlineEndLogged=false;onlineAcc=0;onlineAwaitServe=true;onlineFrame.endShown=-1;ball.quaternion.identity();onlineSent=0;feedPaused=false;held=false;inputSamples=[];swipe.set(0,0,0);ball.visible=true;onlineActive=true;resetPins(true);active=true;tutorial=false;mode='online';worldTourActive=tournamentActive=false;points=[0,0];games=[0,0];resetLoose();clearTrails();resetShotLog();clearResult();$('menu').hidden=true;$('shotLog').hidden=false;$('smashRank').hidden=true;$('feedPause').hidden=true;$('athleteNames').hidden=false;$('athleteNames').textContent=onlineNickname+' VS '+m.opponent;cpu.visible=true;feeder.visible=false;phase='flight';target.set(0,bladeHeight(1.52),1.52);player.position.copy(target);player.rotation.set(0,0,0);cpu.position.set(0,.32,-1.52);cpu.rotation.set(0,0,0);p.set(0,.4,1.24);v.set(0,0,0);spin.set(0,0,0);resetOnlineBallVisual();resize();onlineEnsureRackets();hud();say('対戦開始！',.5);}else if(m.type==='state'&&onlineActive){if(m.physics!==P.PHYSICS_VERSION){returnToMenu();onlineLabel('物理演算のバージョンが違います。再読み込みしてください。');return}onlineApplyState(m);}else if(m.type==='opponent_left'&&onlineActive){returnToMenu();onlineLabel('相手が退出しました。');}};ws.onclose=()=>{if(onlineSocket!==ws)return;if(onlineActive){returnToMenu();onlineLabel('通信が切断されました。');return}if(!onlineWaiting)return;resetLobby();onlineFailures++;if(onlineFailures>=3){onlineLeave();$('onlineCount').textContent='● 今オンライン：取得できません（対戦ボタンで再接続）';onlineLabel('通信できません。時間をおいてお試しください。');return}$('onlineCount').textContent='● 今オンライン：接続待ち';if(!document.hidden)onlineReconnect=setTimeout(onlineConnect,onlineFailures===1?15000:60000)};ws.onerror=()=>{}}function onlineLeave(){resetPins(false);clearTimeout(onlineReconnect);onlineReconnect=null;friendRequest=null;const ws=onlineSocket;onlineSocket=null;if(ws)ws.close();$('onlineCount').textContent='● オンライン対戦を選ぶと接続します';onlineActive=false;onlineState=null;onlinePending=null;onlineAcc=0;onlineElapsed=0;onlineAwaitServe=false;onlineWaiting=false;$('onlineLobby').hidden=true;resetLobby();ball.quaternion.identity();document.body.classList.remove('tt-online');showMenuView();onlineLabel('');}
 // The live match uses the original scene, racket meshes, pointer handlers,
  // humanPaddleStep(), step() and hit(). Networking never owns the local racket.
 function onlineEnsureRackets(){

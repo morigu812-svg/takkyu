@@ -186,7 +186,7 @@
  </div>
 </div><dialog id="rulesDialog" aria-labelledby="rulesTitle"><h2 id="rulesTitle">卓球の遊び方</h2><div id="rulesQuick"><div><b>① ↔</b>ラケットを動かす</div><div><b>② ↗</b>振って打つ</div><div><b>③ ▶</b>ログで見直す</div></div><h3>操作・回転</h3><div class="ruleGrid"><div>↑ 前へ振る<br><b>上回転</b></div><div>↓ 手前へ引く<br><b>下回転</b></div><div>← → 横へ振る<br><b>横回転</b></div></div><p>速く振るほど強打。サーブは固定球を打つ。</p><h3>モード</h3><div class="ruleLines"><span>CPU対戦</span><span>11点先取・10対10から2点差</span><span>ワールドカップ</span><span>世界ランキング・自動保存</span><span>ラリー</span><span>CPUと打ち合う</span><span>球出し</span><span>コース・間隔・苦手克服</span><span>サーブ</span><span>繰り返し練習</span></div><h3>ログ・3Dリプレイ</h3><div class="ruleGrid"><div>ログをタップ<br><b>自動停止・再生</b></div><div>⏮ 最初から<br><b>ラリー全体</b></div><div>× 閉じる<br><b>プレイ再開</b></div></div><p>球種・速度・rpm・成否を確認。黄色い矢印＝回転方向。<br>再生速度：1〜1/40倍／視点切替あり。</p><p>スマッシュ練習：自己最高速度・ランキング。</p><label><input type="checkbox" id="rulesSkip">次から表示しない</label><button id="rulesClose" type="button">閉じる</button></dialog><script>(()=>{const d=document.getElementById("rulesDialog"),s=document.getElementById("rulesSkip");let skip=false;try{skip=localStorage.getItem("tt.rules.hide")==="1"}catch{}s.checked=skip;document.getElementById("rulesOpen").onclick=()=>d.showModal();document.getElementById("rulesClose").onclick=()=>{try{localStorage.setItem("tt.rules.hide",s.checked?"1":"0")}catch{}d.close()};d.addEventListener("cancel",e=>e.preventDefault());})();</script><script src="career.js?v=6"></script><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import * as P from './physics.mjs?v=9';
+import * as P from './physics.mjs?v=10';
 import * as CPU from './cpu.mjs?v=3';
 import {createPointFx} from './point-fx.mjs?v=1';
 import {makePlayers} from './athletes.mjs?v=3';
@@ -362,7 +362,7 @@ function resize(){
   // Keep the far ball and the nearest paddle handle inside the frame.
   camera.fov=90;camera.updateProjectionMatrix();
   const probe=new T.Vector3();
-  for(const [y,z,limit] of [[.80,-1.52,.97],[.02,2.45,.96],[.53,2.45,.94],[0,-1.37,.94]]){
+  for(const [y,z,limit] of [[.80,-1.52,.97],[P.MIN_PADDLE_HEIGHT-P.BLADE_RADIUS,2.45,.97],[.53,2.45,.94],[0,-1.37,.94]]){
     tangent=Math.max(tangent,Math.abs(probe.set(0,y,z).project(camera).y)/limit);
   }
   // Fit the table rather than the maximum theoretical lateral reach; move() already clamps the blade to the visible width.

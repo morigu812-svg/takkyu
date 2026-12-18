@@ -337,7 +337,7 @@
 #menu #onlineLobby :is(textarea,input){width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text;touch-action:auto;border:1px solid #48789f;background:#071735;color:white;font-size:16px;padding:8px;border-radius:8px}
 #menu #onlineLobby textarea{resize:none;margin:6px 0}
 #menu #onlineLobby button{width:100%;min-height:40px;touch-action:manipulation}
-#menu #onlineLobby :is(#hostCode,#copyCode){background:linear-gradient(110deg,#83ffeb,#49bdff);color:#071735;font-weight:900}
+#menu #onlineLobby :is(#autoPair,#copyCode){background:linear-gradient(110deg,#83ffeb,#49bdff);color:#071735;font-weight:900}
 #menu #receiveBox{border-top:1px solid #4175a6;padding-top:9px}
 </style><dialog id="pinEditor" aria-labelledby="pinHeading"><h2 id="pinHeading">試合で使うピンズ</h2><p>上の枠を選び、下からピンズをタップ。選択済みなら位置を入れ替えます。</p><section id="pinSlots"></section><section id="pinAll"></section><footer><button id="pinReset">初期配置</button><button id="pinCancel">キャンセル</button><button id="pinSave">保存</button></footer></dialog><div id="court"></div><div id="pinDock" hidden><div id="pinTray" hidden></div><button id="pinToggle" type="button" aria-label="ピンズ" aria-controls="pinTray" aria-expanded="false"></button></div><div id="myPin" class="pinPop" hidden></div><div id="theirPin" class="pinPop" role="status" hidden></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" class="collapsed" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="false">+</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
@@ -373,9 +373,9 @@
    </div>
   </section>
   <section class="menuSettings" id="playSettings" hidden><div id="settingsFields"><label>当たり判定<select id="hitView"><option value="off">非表示</option><option value="on">表示</option></select></label><label class="modeSelect" hidden><select id="mode" aria-hidden="true" tabindex="-1"><option value="match">CPU対戦</option><option value="worldTour">ガチバトル</option><option value="rally">ラリー練習</option><option value="machine">球出し練習</option><option value="serve">サーブ練習</option><option value="challenge">記録チャレンジ</option></select></label><div id="tournamentInfo" hidden></div><div id="tourRoad" hidden></div><label id="difficultyRow">相手の強さ<select id="cpuDifficulty"><option value="0">弱い</option><option value="1" selected>普通</option><option value="2">強い</option></select></label><label id="bestRow">試合形式<select id="best"><option value="1">1ゲーム先取</option><option value="2">2ゲーム先取</option><option value="3">3ゲーム先取</option><option value="4">4ゲーム先取</option></select></label><label id="machineIntervalRow" hidden>球出し間隔<select id="machineInterval"><option value=".35">速い</option><option value=".8" selected>普通</option><option value="1.5">ゆっくり</option></select></label><label id="challengeTypeRow" hidden>競技種目<select id="challengeType"><option value="smash">スマッシュ速度（km/h）</option><option value="drive">ドライブ速度（km/h）</option><option value="spin">最大回転数（rpm）</option></select><small id="challengeHelp"></small></label><label id="feedRow" hidden>練習コース<select id="feed" required><option value="" selected disabled>コースを選択</option><option value="center">中央</option><option value="wide">左右</option><option value="depth">短い球・深い球</option><option value="random">ランダム</option><option value="sidespin">横回転のみ</option><option value="escape" id="escapeCourse" hidden disabled>外に逃げる横回転</option><option value="fastRandom">早めランダム</option><option value="adaptive" id="adaptiveCourse" hidden disabled>苦手克服AI</option><option value="mean" id="meanCourse" hidden disabled>超高速ランダム</option></select></label><div id="rankMenu" hidden data-mini-rank-slot=""></div></div><button id="start" type="button">プレイ</button></section>
-  <section id="onlineView" hidden><div class="lobbyTop"><div id="onlineCount" role="status">未接続</div><button type="button" id="pinEdit">ピンズ編集</button></div><section id="onlineLobby" hidden aria-label="オンライン対戦ロビー"><p>同じWi-Fiでの対戦推奨。招待と返信のコードをメッセージなどで交換します。接続情報を含むため、友達にだけ送ってください。</p>
+  <section id="onlineView" hidden><div class="lobbyTop"><div id="onlineCount" role="status">未接続</div><button type="button" id="pinEdit">ピンズ編集</button></div><section id="onlineLobby" hidden aria-label="オンライン対戦ロビー"><p>自動で相手を探すか、友達とコードを交換して対戦。直接通信のため相手にIPアドレスが伝わる場合があります。</p>
 <input id="onlineNickname" maxlength="16" autocomplete="nickname" placeholder="ニックネーム（任意）" aria-label="ニックネーム">
-<button id="hostCode">招待コードを作る</button>
+<button id="autoPair">自動マッチング</button><button id="hostCode">友達を招待する</button>
 <div id="shareBox" hidden><label for="outCode" id="shareLabel"></label><textarea readonly id="outCode" rows="2"></textarea><button id="copyCode">コードをコピー</button></div>
 <div id="receiveBox"><label for="inCode" id="receiveLabel"></label><textarea id="inCode" maxlength="50000" autocapitalize="off" spellcheck="false" rows="2" placeholder="ここに貼り付け"></textarea><button id="useCode">返信コードを作る</button></div>
 <button id="retryCode" hidden>最初からやり直す</button></section></section>
@@ -1658,7 +1658,7 @@ function directMatch(match,offer,emit,fail){
   c.onclose=c.onerror=()=>{if(!closed)connectionFailed()};
  }
  async function negotiate(){
-  node=new RTCPeerConnection({iceServers:[]});
+  node=new RTCPeerConnection({iceServers:match.auto?[{urls:'stun:stun.l.google.com:19302'}]:[]});
   node.onconnectionstatechange=()=>{if(!closed&&node.connectionState==='failed')connectionFailed()};
   if(side===0){
    attach(node.createDataChannel('tt',{ordered:true}));
@@ -1675,6 +1675,7 @@ function directMatch(match,offer,emit,fail){
   if(closed||ready)return;
   const sdp=node.localDescription.sdp;
   if(!sdp.includes('a=candidate:'))return fail('接続先を取得できません。同じWi-Fiでローカルネットワークの許可を確認してください。');
+  if(match.auto)return exchangeAuto(match.auto,sdp,side);
   const bytes=new TextEncoder().encode(JSON.stringify({room:match.room,name:onlineNickname,sdp}));
   $('outCode').value=(side?'TT1B.':'TT1A.')+btoa(String.fromCharCode(...bytes));
   $('shareBox').hidden=false;
@@ -1694,10 +1695,80 @@ function directMatch(match,offer,emit,fail){
  negotiate().catch(()=>{if(!closed&&!ready)connectionFailed()});
  return {stop,local,acceptAnswer,stalled:()=>recovering};
 }
+let searchJob=null;
+async function pairCall(job,action,packet=null){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+ try{
+  const response=await fetch('https://bskmgytpfhmjhrclcohf.supabase.co/rest/v1/rpc/tt_pair',{
+   method:'POST',headers:{apikey:'sb_publishable_uSQ9b6y_QL9GQ9gCa8CTMQ_AGs4jRG8','Content-Type':'application/json'},
+   body:JSON.stringify({ticket:job.ticket,action,nick:job.nick,packet}),
+   credentials:'omit',cache:'no-store',keepalive:action==='leave',signal:ctrl.signal
+  });
+  if(!response.ok)throw Error('queue');
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
+function endSearch(){
+ const job=searchJob;searchJob=null;
+ if(!job)return;
+ clearTimeout(job.timeout);pairCall(job,'leave').catch(()=>{});
+}
+function searchError(job,msg){
+ if(job!==searchJob)return;
+ openOnlineLobby();onlineLabel(msg);
+}
+async function exchangeAuto(job,sdp,side){
+ if(job!==searchJob)return;
+ try{
+  let data=await pairCall(job,'signal',sdp);
+  if(job!==searchJob)return;
+  if(data.status!=='paired')throw Error();
+  if(side)return;
+  while(!data.sdp){
+   await new Promise(resolve=>setTimeout(resolve,950));
+   if(job!==searchJob)return;
+   data=await pairCall(job,'poll');
+   if(job!==searchJob)return;
+   if(data.status!=='paired')throw Error();
+  }
+  await onlineSocket.acceptAnswer(data);
+ }catch{searchError(job,'接続情報を交換できませんでした。もう一度検索してください。')}
+}
+async function autoPair(){
+ if(active||onlineWaiting||onlineSocket||searchJob)return;
+ if(!globalThis.RTCPeerConnection)return onlineLabel('WebRTCに対応したブラウザで開いてください。');
+ const nick=$('onlineNickname').value.trim().slice(0,16)||'ゲスト';
+ const job=searchJob={ticket:crypto.randomUUID(),nick};
+ onlineWaiting=true;$('onlineNickname').disabled=true;
+ $('hostCode').hidden=$('autoPair').hidden=$('receiveBox').hidden=true;
+ $('retryCode').hidden=false;$('retryCode').textContent='検索をキャンセル';
+ onlineLabel('対戦相手を探しています…');
+ job.timeout=setTimeout(()=>searchError(job,'相手が見つかりませんでした。もう一度検索できます。'),180000);
+ try{
+  let action='join',paired=false;
+  while(job===searchJob){
+   const data=await pairCall(job,action);
+   if(job!==searchJob)return;
+   action='poll';
+   if(data.status==='paired'){
+    if(!paired){
+     paired=true;clearTimeout(job.timeout);
+     job.timeout=setTimeout(()=>searchError(job,'相手と直接接続できません。別の回線で試してください。'),38000);
+     onlineLabel('相手が見つかりました。接続中…');
+    }
+    if(data.side===0||data.sdp){startDirect(data,job);return}
+   }else if(data.status==='expired')return searchError(job,'待機が終了しました。もう一度検索してください。');
+   else if(data.status!=='waiting')throw Error();
+   await new Promise(resolve=>setTimeout(resolve,paired?950:2400));
+  }
+ }catch{searchError(job,'マッチングに接続できません。再検索または招待コードをお試しください。')}
+}
+$('autoPair').onclick=autoPair;
 let onlineNickname=String(readLocal('tt.online.nickname','')||'').slice(0,16);
 function onlineLabel(s){$('onlineStatus').textContent=s}
 function onlineSend(m){onlineSocket?.local(m)}
 function resetLobby(){
+ $('autoPair').hidden=false;$('retryCode').textContent='最初からやり直す';
  $('shareBox').hidden=true;$('receiveBox').hidden=false;
  $('outCode').value='';$('inCode').value='';
  $('onlineNickname').disabled=false;$('hostCode').hidden=false;
@@ -1706,6 +1777,7 @@ function resetLobby(){
  $('retryCode').hidden=true;
 }
 function closeDirect(){
+ endSearch();
  const peer=onlineSocket;onlineSocket=null;onlineWaiting=false;peer?.stop();resetLobby();
 }
 function onlineLeave(){
@@ -1720,16 +1792,17 @@ function openOnlineLobby(){
  $('onlineCount').textContent='WebRTC ・ 端末同士で直接対戦';
  onlineLabel('');
 }
-function startDirect(data){
+function startDirect(data,job=null){
  if(active||onlineSocket)return;
  if(!globalThis.RTCPeerConnection)return onlineLabel('このブラウザはWebRTCを利用できません。');
- const side=data?1:0;
- onlineNickname=$('onlineNickname').value.trim().slice(0,16)||('プレイヤー'+(side+1));
+ $('autoPair').hidden=true;
+ const side=job?data.side:data?1:0;
+ onlineNickname=job?.nick||$('onlineNickname').value.trim().slice(0,16)||('プレイヤー'+(side+1));
  $('onlineNickname').value=onlineNickname;saveLocal('tt.online.nickname',onlineNickname);
  onlineWaiting=true;$('onlineNickname').disabled=true;$('retryCode').hidden=false;
  $('hostCode').hidden=true;$('receiveBox').hidden=true;$('inCode').value='';
  onlineLabel('接続コードを作成中…');
- const match={type:'matched',side,room:data?.room||crypto.randomUUID(),opponent:data?.name||''};
+ const match={type:'matched',auto:job,side,room:data?.room||crypto.randomUUID(),opponent:data?.name||''};
  const peer=directMatch(match,data?.sdp,m=>{if(onlineSocket===peer)onDirectEvent(m)},reason=>{
   if(onlineSocket!==peer)return;
   if(onlineActive)returnToMenu();
@@ -1757,7 +1830,7 @@ $('useCode').onclick=async()=>{
  }catch{if(peer===onlineSocket){$('useCode').disabled=false;onlineLabel(peer?'この招待に対応する返信コードを確認してください。':'招待コードを最初から最後まで貼り付けてください。')}}
 };
 function onDirectEvent(m){
-if(m.type==='matched'){if(!onlineWaiting||active){onlineSend({type:'leave'});return}onlineWaiting=false;$('onlineCancel').hidden=true;$('onlineLobby').hidden=true;resetLobby();onlineSide=m.side;resetRemoteMotion();onlineState=null;onlinePoint=-1;onlineShot=-1;onlineLastInput=null;onlineElapsed=0;onlinePending=null;onlineBlockedShot=-1;onlineLocalEnded=false;onlineEndLogged=false;onlineAcc=0;onlineAwaitServe=true;onlineFrame.endShown=-1;ball.quaternion.identity();onlineSent=0;feedPaused=false;held=false;inputSamples=[];swipe.set(0,0,0);ball.visible=true;onlineActive=true;if(pinEditor.open)pinEditor.close();resetPins(true);active=true;tutorial=false;mode='online';worldTourActive=tournamentActive=false;points=[0,0];games=[0,0];resetLoose();clearTrails();resetShotLog();clearResult();$('menu').hidden=true;$('shotLog').hidden=false;$('smashRank').hidden=true;$('feedPause').hidden=true;$('athleteNames').hidden=false;$('athleteNames').textContent=onlineNickname+' VS '+m.opponent;drawRival();cpu.visible=true;feeder.visible=false;phase='flight';target.set(0,bladeHeight(1.52),1.52);player.position.copy(target);player.rotation.set(0,0,0);cpu.position.set(0,.32,-1.52);cpu.rotation.set(0,0,0);p.set(0,.4,1.24);v.set(0,0,0);spin.set(0,0,0);resetOnlineBallVisual();resize();onlineEnsureRackets();hud();say('対戦開始！',.5);}else if(m.type==='state'&&onlineActive){if(m.physics!==P.PHYSICS_VERSION){returnToMenu();onlineLabel('物理演算のバージョンが違います。再読み込みしてください。');return}onlineApplyState(m);}else if(m.type==='opponent_left'&&onlineActive){returnToMenu();onlineLabel('相手が退出しました。');}}
+if(m.type==='matched'){if(!onlineWaiting||active){onlineSend({type:'leave'});return}endSearch();onlineWaiting=false;$('onlineCancel').hidden=true;$('onlineLobby').hidden=true;resetLobby();onlineSide=m.side;resetRemoteMotion();onlineState=null;onlinePoint=-1;onlineShot=-1;onlineLastInput=null;onlineElapsed=0;onlinePending=null;onlineBlockedShot=-1;onlineLocalEnded=false;onlineEndLogged=false;onlineAcc=0;onlineAwaitServe=true;onlineFrame.endShown=-1;ball.quaternion.identity();onlineSent=0;feedPaused=false;held=false;inputSamples=[];swipe.set(0,0,0);ball.visible=true;onlineActive=true;if(pinEditor.open)pinEditor.close();resetPins(true);active=true;tutorial=false;mode='online';worldTourActive=tournamentActive=false;points=[0,0];games=[0,0];resetLoose();clearTrails();resetShotLog();clearResult();$('menu').hidden=true;$('shotLog').hidden=false;$('smashRank').hidden=true;$('feedPause').hidden=true;$('athleteNames').hidden=false;$('athleteNames').textContent=onlineNickname+' VS '+m.opponent;drawRival();cpu.visible=true;feeder.visible=false;phase='flight';target.set(0,bladeHeight(1.52),1.52);player.position.copy(target);player.rotation.set(0,0,0);cpu.position.set(0,.32,-1.52);cpu.rotation.set(0,0,0);p.set(0,.4,1.24);v.set(0,0,0);spin.set(0,0,0);resetOnlineBallVisual();resize();onlineEnsureRackets();hud();say('対戦開始！',.5);}else if(m.type==='state'&&onlineActive){if(m.physics!==P.PHYSICS_VERSION){returnToMenu();onlineLabel('物理演算のバージョンが違います。再読み込みしてください。');return}onlineApplyState(m);}else if(m.type==='opponent_left'&&onlineActive){returnToMenu();onlineLabel('相手が退出しました。');}}
 // The live match uses the original scene, racket meshes, pointer handlers,
  // humanPaddleStep(), step() and hit(). Networking never owns the local racket.
 function onlineEnsureRackets(){

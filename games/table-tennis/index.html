@@ -339,6 +339,12 @@
 #menu #onlineLobby button{width:100%;min-height:40px;touch-action:manipulation}
 #menu #onlineLobby :is(#autoPair,#copyCode){background:linear-gradient(110deg,#83ffeb,#49bdff);color:#071735;font-weight:900}
 #menu #receiveBox{border-top:1px solid #4175a6;padding-top:9px}
+#menu #onlineLobby #listPair,#menu #nameRows .yes{background:linear-gradient(110deg,#4a83ff,#844add);color:white;font-weight:900}
+#nameRoom{padding:10px;background:#081931;border:1px solid #3b728d;border-radius:10px}
+#nameRows{display:grid;gap:7px;margin-top:8px;touch-action:pan-y}
+#nameRows button{display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere;padding:8px 12px}
+#nameRows b{flex:none;color:#85fff3}
+#roomTitle{overflow-wrap:anywhere}
 </style><dialog id="pinEditor" aria-labelledby="pinHeading"><h2 id="pinHeading">試合で使うピンズ</h2><p>上の枠を選び、下からピンズをタップ。選択済みなら位置を入れ替えます。</p><section id="pinSlots"></section><section id="pinAll"></section><footer><button id="pinReset">初期配置</button><button id="pinCancel">キャンセル</button><button id="pinSave">保存</button></footer></dialog><div id="court"></div><div id="pinDock" hidden><div id="pinTray" hidden></div><button id="pinToggle" type="button" aria-label="ピンズ" aria-controls="pinTray" aria-expanded="false"></button></div><div id="myPin" class="pinPop" hidden></div><div id="theirPin" class="pinPop" role="status" hidden></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" class="collapsed" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="false">+</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
   <header class="menuHero"><button type="button" id="menuBack" hidden aria-label="メニューに戻る">‹ メニュー</button><button type="button" id="onlineCancel" hidden aria-label="オンラインを閉じる">‹ メニュー</button><h1 id="menuHeading">卓球</h1><svg class="courtArt" aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid meet">
@@ -373,9 +379,9 @@
    </div>
   </section>
   <section class="menuSettings" id="playSettings" hidden><div id="settingsFields"><label>当たり判定<select id="hitView"><option value="off">非表示</option><option value="on">表示</option></select></label><label class="modeSelect" hidden><select id="mode" aria-hidden="true" tabindex="-1"><option value="match">CPU対戦</option><option value="worldTour">ガチバトル</option><option value="rally">ラリー練習</option><option value="machine">球出し練習</option><option value="serve">サーブ練習</option><option value="challenge">記録チャレンジ</option></select></label><div id="tournamentInfo" hidden></div><div id="tourRoad" hidden></div><label id="difficultyRow">相手の強さ<select id="cpuDifficulty"><option value="0">弱い</option><option value="1" selected>普通</option><option value="2">強い</option></select></label><label id="bestRow">試合形式<select id="best"><option value="1">1ゲーム先取</option><option value="2">2ゲーム先取</option><option value="3">3ゲーム先取</option><option value="4">4ゲーム先取</option></select></label><label id="machineIntervalRow" hidden>球出し間隔<select id="machineInterval"><option value=".35">速い</option><option value=".8" selected>普通</option><option value="1.5">ゆっくり</option></select></label><label id="challengeTypeRow" hidden>競技種目<select id="challengeType"><option value="smash">スマッシュ速度（km/h）</option><option value="drive">ドライブ速度（km/h）</option><option value="spin">最大回転数（rpm）</option></select><small id="challengeHelp"></small></label><label id="feedRow" hidden>練習コース<select id="feed" required><option value="" selected disabled>コースを選択</option><option value="center">中央</option><option value="wide">左右</option><option value="depth">短い球・深い球</option><option value="random">ランダム</option><option value="sidespin">横回転のみ</option><option value="escape" id="escapeCourse" hidden disabled>外に逃げる横回転</option><option value="fastRandom">早めランダム</option><option value="adaptive" id="adaptiveCourse" hidden disabled>苦手克服AI</option><option value="mean" id="meanCourse" hidden disabled>超高速ランダム</option></select></label><div id="rankMenu" hidden data-mini-rank-slot=""></div></div><button id="start" type="button">プレイ</button></section>
-  <section id="onlineView" hidden><div class="lobbyTop"><div id="onlineCount" role="status">未接続</div><button type="button" id="pinEdit">ピンズ編集</button></div><section id="onlineLobby" hidden aria-label="オンライン対戦ロビー"><p><strong style="color:var(--ice)">※ 30km/hを超える球は、自動で30km/h以下に調整されます。</strong></p><p>自動で相手を探すか、友達とコードを交換して対戦。直接通信のため相手にIPアドレスが伝わる場合があります。</p>
+  <section id="onlineView" hidden><div class="lobbyTop"><div id="onlineCount" role="status">未接続</div><button type="button" id="pinEdit">ピンズ編集</button></div><section id="onlineLobby" hidden aria-label="オンライン対戦ロビー"><p><strong style="color:var(--ice)">※ 30km/hを超える球は、自動で30km/h以下に調整されます。</strong></p><p>名前一覧・自動マッチング・招待コードから選べます。名前一覧を開くとニックネームが公開されます。直接通信のため相手にIPアドレスが伝わる場合があります。</p>
 <input id="onlineNickname" maxlength="16" autocomplete="nickname" placeholder="ニックネーム（任意）" aria-label="ニックネーム">
-<button id="autoPair">自動マッチング</button><button id="hostCode">友達を招待する</button>
+<button id="listPair">名前から対戦</button><section id="nameRoom" hidden><strong id="roomTitle"></strong><div id="nameRows"></div></section><button id="autoPair">自動マッチング</button><button id="hostCode">友達を招待する</button>
 <div id="shareBox" hidden><label for="outCode" id="shareLabel"></label><textarea readonly id="outCode" rows="2"></textarea><button id="copyCode">コードをコピー</button></div>
 <div id="receiveBox"><label for="inCode" id="receiveLabel"></label><textarea id="inCode" maxlength="50000" autocapitalize="off" spellcheck="false" rows="2" placeholder="ここに貼り付け"></textarea><button id="useCode">返信コードを作る</button></div>
 <button id="retryCode" hidden>最初からやり直す</button></section></section>
@@ -1701,7 +1707,7 @@ let searchJob=null;
 async function pairCall(job,action,packet=null){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
  try{
-  const response=await fetch('https://bskmgytpfhmjhrclcohf.supabase.co/rest/v1/rpc/tt_pair',{
+  const response=await fetch('https://bskmgytpfhmjhrclcohf.supabase.co/rest/v1/rpc/'+(job.listed&&action!=='signal'&&action!=='poll'?'tt_lobby':'tt_pair'),{
    method:'POST',headers:{apikey:'sb_publishable_uSQ9b6y_QL9GQ9gCa8CTMQ_AGs4jRG8','Content-Type':'application/json'},
    body:JSON.stringify({ticket:job.ticket,action,nick:job.nick,packet}),
    credentials:'omit',cache:'no-store',keepalive:action==='leave',signal:ctrl.signal
@@ -1736,40 +1742,87 @@ async function exchangeAuto(job,sdp,side){
   await onlineSocket.acceptAnswer(data);
  }catch{searchError(job,'接続情報を交換できませんでした。もう一度検索してください。')}
 }
-async function autoPair(){
+function displayRoster(job,data){
+ const box=$('nameRows'),heading=$('roomTitle');
+ const signature=JSON.stringify(data);
+ if(signature===job.signature&&!job.command)return;
+ job.signature=signature;
+ const previous=job.status;job.status=data.status;
+ box.replaceChildren();
+ function button(label,action,id,yes=false){
+  const el=document.createElement('button');el.type='button';el.textContent=label;
+  if(yes)el.className='yes';
+  el.onclick=()=>{
+   if(job!==searchJob||job.command||job.paired)return;
+   job.command={action,id};job.signature=null;
+   for(const item of box.children)item.disabled=true;
+   onlineLabel('送信中…');job.wake?.();
+  };
+  box.append(el);return el;
+ }
+ const tag=id=>' #'+id.slice(0,5).toUpperCase();
+ if(data.status==='list'){
+  heading.textContent='あなた　'+job.nick+tag(data.id)+'　｜　待機中 '+data.people.length+'人';
+  for(const person of data.people){
+   const row=button(person.name+tag(person.id),'invite',person.id);
+   const badge=document.createElement('b');badge.textContent='招待 ›';row.append(badge);
+  }
+  if(!data.people.length)box.textContent='ほかの人が「名前から対戦」を開くと、ここに表示されます。';
+  onlineLabel(previous==='sent'?'招待が終了しました。':previous==='busy'?'相手は現在対戦できません。':'名前をタップして招待できます。');
+ }else{
+  const incoming=data.status==='received';
+  heading.textContent=data.name+tag(data.id)+(incoming?' から招待が届きました':' に招待を送りました');
+  if(incoming)button('対戦する','accept',data.id,true);
+  button(incoming?'断る':'招待を取り消す','cancel',data.id);
+  onlineLabel('招待の有効時間は30秒です。');
+ }
+}
+async function autoPair(listed=false){
  if(active||onlineWaiting||onlineSocket||searchJob)return;
  if(!globalThis.RTCPeerConnection)return onlineLabel('WebRTCに対応したブラウザで開いてください。');
  const nick=$('onlineNickname').value.trim().slice(0,16)||'ゲスト';
- const job=searchJob={ticket:crypto.randomUUID(),nick};
+ if(listed&&!$('onlineNickname').value.trim()){onlineLabel('一覧に表示するニックネームを入力してください。');$('onlineNickname').focus();return}
+ const job=searchJob={ticket:crypto.randomUUID(),nick,listed};
+ if(listed){onlineNickname=nick;saveLocal('tt.online.nickname',nick);$('nameRoom').hidden=false;$('roomTitle').textContent='対戦相手を読み込み中…'}
+ $('listPair').hidden=true;
  onlineWaiting=true;$('onlineNickname').disabled=true;
  $('hostCode').hidden=$('autoPair').hidden=$('receiveBox').hidden=true;
- $('retryCode').hidden=false;$('retryCode').textContent='検索をキャンセル';
+ $('retryCode').hidden=false;$('retryCode').textContent=listed?'一覧から退出':'検索をキャンセル';
  onlineLabel('対戦相手を探しています…');
  job.timeout=setTimeout(()=>searchError(job,'相手が見つかりませんでした。もう一度検索できます。'),180000);
  try{
-  let action='join',paired=false;
+  let action=listed?'enter':'join',paired=false;
   while(job===searchJob){
-   const data=await pairCall(job,action);
+   const command=job.command;job.command=null;
+   const data=await pairCall(job,command?.action||action,command?.id||null);
    if(job!==searchJob)return;
-   action='poll';
-   if(data.status==='paired'){
+   action=listed?'list':'poll';
+   if(job.command&&data.status!=='paired')continue;
+   if(listed&&['list','sent','received'].includes(data.status))displayRoster(job,data);
+   else if(data.status==='busy'){job.status='busy';job.signature=null;continue}
+   else if(data.status==='paired'){
     if(!paired){
-     paired=true;clearTimeout(job.timeout);
+     paired=true;job.paired=true;$('nameRoom').hidden=true;clearTimeout(job.timeout);
      job.timeout=setTimeout(()=>searchError(job,'相手と直接接続できません。別の回線で試してください。'),38000);
      onlineLabel('相手が見つかりました。接続中…');
     }
     if(data.side===0||data.sdp){startDirect(data,job);return}
    }else if(data.status==='expired')return searchError(job,'待機が終了しました。もう一度検索してください。');
    else if(data.status!=='waiting')throw Error();
-   await new Promise(resolve=>setTimeout(resolve,paired?950:2400));
+   await new Promise(resolve=>{
+    const timer=setTimeout(resolve,paired?950:listed?2000:2400);
+    job.wake=()=>{clearTimeout(timer);resolve()};
+   });job.wake=null;
   }
  }catch{searchError(job,'マッチングに接続できません。再検索または招待コードをお試しください。')}
 }
-$('autoPair').onclick=autoPair;
+$('autoPair').onclick=()=>autoPair();
+$('listPair').onclick=()=>autoPair(true);
 let onlineNickname=String(readLocal('tt.online.nickname','')||'').slice(0,16);
 function onlineLabel(s){$('onlineStatus').textContent=s}
 function onlineSend(m){onlineSocket?.local(m)}
 function resetLobby(){
+ $('listPair').hidden=false;$('nameRoom').hidden=true;$('nameRows').replaceChildren();
  $('autoPair').hidden=false;$('retryCode').textContent='最初からやり直す';
  $('shareBox').hidden=true;$('receiveBox').hidden=false;
  $('outCode').value='';$('inCode').value='';
@@ -1797,7 +1850,7 @@ function openOnlineLobby(){
 function startDirect(data,job=null){
  if(active||onlineSocket)return;
  if(!globalThis.RTCPeerConnection)return onlineLabel('このブラウザはWebRTCを利用できません。');
- $('autoPair').hidden=true;
+ $('listPair').hidden=true;$('autoPair').hidden=true;
  const side=job?data.side:data?1:0;
  onlineNickname=job?.nick||$('onlineNickname').value.trim().slice(0,16)||('プレイヤー'+(side+1));
  $('onlineNickname').value=onlineNickname;saveLocal('tt.online.nickname',onlineNickname);

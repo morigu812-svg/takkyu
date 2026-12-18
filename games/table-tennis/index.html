@@ -235,6 +235,41 @@
 #pinEditor #pinSave{background:#74f9db;color:#072441}
 @media(max-width:500px){#pinEditor #pinAll{grid-template-columns:repeat(4,minmax(0,1fr))}#pinSlots span{display:none}}
 @media(max-height:500px){#pinEditor svg{width:34px}#pinEditor section{margin:6px 0}}
+#careerRankOverlay .crest{overflow:visible}
+.crest .glint,.crest .spark,.crest .halo,.crest .bolt{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #careerRankOverlay :is(.roadHero,button[aria-pressed=true]) .crest{--run:running}
+ .crest :is(.glint,.spark,.halo,.bolt,.crestWing,.crestTop,.crestGem,.crestBall,.crestBat,.crestStars){animation-play-state:var(--run,paused)!important;transform-box:fill-box;transform-origin:center}
+ .crest .glint{animation:crestFlash 4s ease-in-out infinite}
+ .crest.t1 .crestBall{animation:crestBounce 3s infinite}
+ .crest.t2 .crestBat{animation:crestSwing 3.4s ease-in-out infinite;transform-origin:18% 85%}
+ .crest.t2 .crestBall{animation:crestStrike 3.4s ease-in-out infinite}
+ .crest.t3 .crestTop,.crest .crestGem{animation:crestFacet 2.6s ease-in-out infinite}
+ .crest.t3 .crestGem{animation-delay:-1.3s}
+ .crest .crestWing{transform-origin:95% 55%;animation:crestWing 3.5s ease-in-out infinite}
+ .crest.t5 .crestTop,.crest.t7 .crestTop{animation:crestCrown 3s ease-in-out infinite}
+ .crest.t5 .crestWing{animation-duration:4.4s}
+ .crest.t6 .crestWing{animation:crestRush 2.8s ease-out infinite}
+ .crest .bolt{animation:crestBolt 2.8s linear infinite}
+ .roadRail button:not([aria-pressed=true]) .spark{display:none}
+ .crest .spark{animation:crestSpark 3s ease-in-out var(--wait) infinite}
+ .crest .halo{animation:crestHalo 3s ease-out infinite}
+ .crest.t7 .crestWing{animation-duration:2s}
+ .crest.t7 .crestStars{animation:crestTwinkle 1.5s ease-in-out infinite}
+ .crest.t7 .glint{animation-duration:2s}
+ @keyframes crestFlash{0%,8%{opacity:0;transform:translateX(-95px)}12%{opacity:.8}36%,100%{opacity:0;transform:translateX(125px)}}
+ @keyframes crestBounce{0%,9%,40%,58%,100%{transform:none}24%{transform:translateY(-21px)}49%{transform:translateY(-7px)}}
+ @keyframes crestSwing{0%,12%,55%,100%{transform:none}23%{transform:rotate(-12deg)}32%{transform:rotate(13deg)}}
+ @keyframes crestStrike{0%,29%,63%,100%{transform:none}43%{transform:translate(21px,-23px) rotate(135deg)}}
+ @keyframes crestFacet{0%,65%,100%{transform:none}25%{transform:scale(.24,1.16)}50%{transform:scale(1.1)}}
+ @keyframes crestWing{0%,100%{transform:none}50%{transform:rotate(9deg) scaleX(1.09)}}
+ @keyframes crestCrown{0%,100%{transform:none}50%{transform:translateY(-9px) scale(1.08)}}
+ @keyframes crestRush{0%,20%,52%,100%{transform:none}28%{transform:rotate(-6deg) scaleX(.91)}34%{transform:rotate(8deg) scaleX(1.14)}}
+ @keyframes crestBolt{0%,29%,34%,40%,100%{opacity:0}31%,37%{opacity:1}}
+ @keyframes crestSpark{0%,65%,100%{opacity:0;transform:translateY(12px) scale(.1)}27%{opacity:1;transform:translateY(-5px) scale(1.12) rotate(90deg)}60%{opacity:0;transform:translateY(-29px) scale(.32) rotate(180deg)}}
+ @keyframes crestHalo{0%,100%{opacity:0;transform:scale(.6)}30%{opacity:.85}75%{opacity:0;transform:scale(1.4)}}
+ @keyframes crestTwinkle{50%{transform:scale(1.1);opacity:.48}}
+}
 </style><dialog id="pinEditor" aria-labelledby="pinHeading"><h2 id="pinHeading">試合で使うピンズ</h2><p>上の枠を選び、下からピンズをタップ。選択済みなら位置を入れ替えます。</p><section id="pinSlots"></section><section id="pinAll"></section><footer><button id="pinReset">初期配置</button><button id="pinCancel">キャンセル</button><button id="pinSave">保存</button></footer></dialog><div id="court"></div><div id="pinDock" hidden><div id="pinTray" hidden></div><button id="pinToggle" type="button" aria-label="ピンズ" aria-controls="pinTray" aria-expanded="false"></button></div><div id="myPin" class="pinPop" hidden></div><div id="theirPin" class="pinPop" role="status" hidden></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
   <header class="menuHero"><button type="button" id="menuBack" hidden aria-label="メニューに戻る">‹ メニュー</button><button type="button" id="onlineCancel" hidden aria-label="オンラインを閉じる">‹ メニュー</button><h1 id="menuHeading">卓球</h1><svg class="courtArt" aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid meet">
@@ -796,23 +831,33 @@ function divisionBadge(i,slot='rail'){
  '<ellipse cx="100" cy="62" rx="23" ry="26" fill="'+ink+'" stroke="'+ink+'" stroke-width="6"/><ellipse cx="100" cy="62" rx="23" ry="26" fill="'+mid+'"/>'+
  path('M77 62Q78 32 107 37L80 74Z',light)+path('M93 87 123 57Q125 89 93 87Z',dark)+path('M80 70H120L118 75H82Z',ink)+path('M82 60Q85 39 104 40Q92 44 82 60Z','white');
  const crown=path('M70 36 60 9 85 23 100 3 115 23 140 9 130 36 100 29Z',i===6?'#ffce54':metal,ink,4)+jewel(100,20,7);
- return `<svg aria-hidden="true" viewBox="0 0 200 158" stroke-linejoin="round">
+ const layer=(name,body)=>`<g class="crest${name}">${body}</g>`;
+ const sparks=Array.from({length:[0,0,2,4,4,6,6,10][i]},(_,k)=>{
+  const x=k%2?168+(k*11%26):32-(k*11%26),y=33+k*13%97;
+  return `<g transform="translate(${x} ${y})"><path class="spark" style="--wait:-${k*.43}s" fill="${k%3?light:gem}" d="M0 -9 2 -2 7 0 2 2 0 9 -2 2 -7 0 -2 -2Z"/></g>`;
+ }).join('');
+ return `<svg class="crest t${i}" aria-hidden="true" viewBox="0 0 200 158" stroke-linejoin="round">
  <defs>
  <linearGradient id="${id}m" x2="32%" y2="100%"><stop stop-color="${mid}"/><stop offset=".25" stop-color="${light}"/><stop offset=".48" stop-color="${mid}"/><stop offset=".5" stop-color="${dark}"/><stop offset=".79" stop-color="${mid}"/><stop offset="1" stop-color="${light}"/></linearGradient>
  <radialGradient id="${id}c" cy="25%" r="77%"><stop stop-color="${i===7?'#3388d5':dark}"/><stop offset="1" stop-color="#080e2b"/></radialGradient>
+ <clipPath id="${id}clip"><path d="${shield}"/></clipPath>
  </defs>
- ${both(path(wing,metal,ink,5)+path('M34 54 61 70 61 80Z',light)+(i>=2?path('M25 79 59 92 59 100Z',dark):'')+(i>=5?path('M12 34 56 69 51 77Z',gem):''))}
+ ${i===7?'<circle class="halo" cx="100" cy="78" r="64" fill="none" stroke="#ffed91" stroke-width="4" stroke-dasharray="35 6 6 6"/>':''}
+ ${both(layer(i>=4?'Wing':'Base',path(wing,metal,ink,5)+path('M34 54 61 70 61 80Z',light)+(i>=2?path('M25 79 59 92 59 100Z',dark):'')+(i>=5?path('M12 34 56 69 51 77Z',gem):'')))}
  ${path(shield,metal,ink,6)}
  ${inset(.94,path(shield,'none',light,2))}
  ${inset(.81,path(shield,core,ink,5))}
  ${inset(.75,path(shield,'none',mid,2))}
  ${both(path('M42 97 88 120 100 141 58 119Z',metal,ink,3))}
- ${i>=5?crown:i===3?jewel(100,21,11):jewel(100,26,6)}
- <g transform="rotate(42 100 76)">${paddle}</g>
- <circle cx="119" cy="94" r="13" fill="${gem}" stroke="${ink}" stroke-width="4"/><circle cx="116" cy="91" r="8" fill="white"/>
- ${jewel(100,130,i>=4?12:8)}
+ <g class="crestTop">${i>=5?crown:i===3?jewel(100,21,11):jewel(100,26,6)}</g>
+ <g class="crestBat"><g transform="rotate(42 100 76)">${paddle}</g></g>
+ <g class="crestBall"><circle cx="119" cy="94" r="13" fill="${gem}" stroke="${ink}" stroke-width="4"/><circle cx="116" cy="91" r="8" fill="white"/></g>
+ <g class="crestGem">${jewel(100,130,i>=4?12:8)}</g>
  ${i>=4?both(jewel(48,84,8)):''}
- ${i===7?both(path('M26 5 29 17 39 20 29 23 26 35 23 23 13 20 23 17Z','#fff')):''}
+ <g class="crestStars">${i===7?both(path('M26 5 29 17 39 20 29 23 26 35 23 23 13 20 23 17Z','#fff')):''}</g>
+ <g clip-path="url(#${id}clip)"><path class="glint" fill="#fff" d="M58 0H78L12 158H-8ZM83 0H89L23 158H17Z"/></g>
+ ${i===6?both('<path class="bolt" stroke="#fff9b2" stroke-width="3" fill="none" d="M5 30 35 63 13 56 49 94 34 89 74 126"/>'):''}
+ ${sparks}
  </svg>`;
 }
 function openCareerRanks(){

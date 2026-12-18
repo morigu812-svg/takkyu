@@ -3,7 +3,7 @@ export const PHYSICS_VERSION=6;
 // Rendered dimensions in metres; shared by both clients and the referee.
 export const BLADE_RADIUS=.18,BLADE_HALF_THICKNESS=.011,BALL_RADIUS=.035;
 export const MIN_PADDLE_HEIGHT=-.40;
-export const TABLE_RESTITUTION=.75, PLAYER_NEAR_NET=.13;
+export const TABLE_RESTITUTION=.75, PLAYER_NEAR_NET=.13, PLAYER_REAR_LIMIT=3.35;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>(1-t)*a+t*b;
 export function frontStance(z){return clamp((1.20-z)/.90,0,1)}
 export function bladeHeight(z){return .32-.12*frontStance(z)}
@@ -196,7 +196,7 @@ function arrivalHeight(target,p,v,remaining,spin,current){
 }
 export function humanPaddleStep(T,bat,target,p,v,phase,incoming,bounces,serving,swing,recent,dt,bounds,spin=null){
  const flight=phase==='flight';
- if(flight){target.z=clamp(target.z,PLAYER_NEAR_NET,2.45);target.y=bladeHeight(target.z);}
+ if(flight){target.z=clamp(target.z,PLAYER_NEAR_NET,PLAYER_REAR_LIMIT);target.y=bladeHeight(target.z);}
  const receive=flight?receiveHeight(target,p,v,incoming,bounces,serving,spin):{height:target.y,low:0};
  const follow=1-Math.exp(-dt*130);
  bat.position.x=lerp(bat.position.x,target.x,follow);bat.position.z=lerp(bat.position.z,target.z,follow);

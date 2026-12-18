@@ -116,7 +116,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 import * as P from './physics.mjs?v=7';
 import * as CPU from './cpu.mjs?v=3';
 import {createPointFx} from './point-fx.mjs?v=1';
-import {makePlayers} from './athletes.mjs?v=1';
+import {makePlayers} from './athletes.mjs?v=2';
 const pointFx=createPointFx();
 const $=id=>document.getElementById(id), court=$('court'), scene=new T.Scene();scene.background=new T.Color(0xc8d1da);scene.fog=new T.Fog(0xc8d1da,19,42);
 const camera=new T.PerspectiveCamera(43,1,.05,50);camera.position.set(0,1.95,4.55);camera.lookAt(0,.28,.15);
@@ -268,9 +268,9 @@ function resize(){
   // Keep the camera fixed for the entire rally; recompute only on resize.
   const portraitMix=clamp((1.318-a)/(.798),0,1);
   const wideMix=clamp((a-1.318)/.415,0,1);
-  const cy=T.MathUtils.lerp(3.32,3.65,portraitMix);
-  const cz=T.MathUtils.lerp(6.30,5.30,portraitMix)+.35*wideMix;
-  const tz=T.MathUtils.lerp(1.05,1.06,portraitMix);
+  const cy=T.MathUtils.lerp(2.35,2.65,portraitMix);
+  const cz=T.MathUtils.lerp(5.25,3.85,portraitMix)+.45*wideMix;
+  const tz=T.MathUtils.lerp(.95,1.05,portraitMix);
   camera.position.set(0,cy,cz);camera.lookAt(0,.32,tz);camera.updateMatrixWorld(true);
   // Derive vertical field of view from the desired near white-line width.
   const angle=Math.atan2(cy-.32,cz-tz),depth=cy*Math.sin(angle)+(cz-1.37)*Math.cos(angle);
@@ -279,7 +279,7 @@ function resize(){
   // Keep the far ball and the nearest paddle handle inside the frame.
   camera.fov=90;camera.updateProjectionMatrix();
   const probe=new T.Vector3();
-  for(const [y,z,limit] of [[.99,-2.05,.79],[.03,2.45,.93],[.76,2.78,.96],[0,-1.37,.94]]){
+  for(const [y,z,limit] of [[.80,-1.52,.97],[.02,2.45,.96],[.53,2.45,.94],[0,-1.37,.94]]){
     tangent=Math.max(tangent,Math.abs(probe.set(0,y,z).project(camera).y)/limit);
   }
   // Fit the table rather than the maximum theoretical lateral reach; move() already clamps the blade to the visible width.

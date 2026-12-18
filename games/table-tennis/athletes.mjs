@@ -360,7 +360,7 @@ export function makePlayers(T,scene){
   out.z=r*camera.projectionMatrix.elements[5]*.5/Math.max(.1,-delta.copy(position).applyMatrix4(camera.matrixWorldInverse).z);
  }
  return function update(player,cpu,ball,camera,renderer,dt,now,active,replay){
-  pose(near,player,dt,now,ball,active&&player.visible);
+  pose(near,player,dt,now,ball,active&&replay&&player.visible);
   pose(far,cpu,dt,now,ball,active&&cpu.visible);
   depthCue(player,active&&!replay&&player.visible);
   if(!active)return;

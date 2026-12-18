@@ -3,16 +3,40 @@ const styles=['攻撃型','カットマン','守備型','回転特化型','速�
 const countries=['日本','中国','韓国','台湾','ドイツ','スウェーデン','フランス','ブラジル','インド','エジプト','米国','カナダ'];
 const first=['蒼','蓮','悠','凛','Alex','Chen','Kim','Lin','Erik','Noah','Ravi','Luca'],last=['Aoki','Sato','Lee','Wang','Lind','Martin','Silva','Singh','Ali','Meyer','Park','Lin'];
 const calendar=Array.from({length:13},(_,i)=>({id:i,week:1+i*4,name:i===12?'世界選手権':i%4===3?'国際オープン':i%4===2?'全国選手権':i%4===1?'国内オープン':'地方チャレンジ',tier:i===12?3:i%4===3?2:i%4===2?1:0,points:[120,300,800,1800][i===12?3:i%4===3?2:i%4===2?1:0]}));
-const jpSurnames=['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山田','松本','井上','木村','林','清水','山口','森','池田','橋本','石川','前田','藤田'];const jpGiven=['悠真','蓮','颯太','大翔','湊','蒼空','樹','陽斗','陸','健太','直樹','拓海','海斗','翔太','亮','優斗','陽向','悠人','航','駿','大輝','瑛太','律','和真'];function roster(){return Array.from({length:300},(_,i)=>({id:i,name:i===0?'あなた':countries[i%12]==='日本'?jpSurnames[(i/12-1)%24]+' '+jpGiven[((i/12-1)*7)%24]:first[i%12]+' '+last[Math.floor(i/12)%12]+' '+i,country:i===0?'日本':countries[i%12],style:i%7,skill:i===0?48:38+(i*37%60),reaction:.10+(i*13%16)/100,weak:i%3-1,tech:i%4,rival:i===0?1:((i+16)%299)+1,elo:i===0?1000:950+(i*41%650),wins:0,losses:0,titles:0,results:[]}));}
+const jpSurnames=['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山田','松本','井上','木村','林','清水','山口','森','池田','橋本','石川','前田','藤田'];const jpGiven=['悠真','蓮','颯太','大翔','湊','蒼空','樹','陽斗','陸','健太','直樹','拓海','海斗','翔太','亮','優斗','陽向','悠人','航','駿','大輝','瑛太','律','和真'];function roster(){return Array.from({length:300},(_,i)=>({id:i,name:i===0?'あなた':countries[i%12]==='日本'?jpSurnames[(i/12-1)%24]+' '+jpGiven[((i/12-1)*7)%24]:first[i%12]+' '+last[Math.floor(i/12)%12]+' '+i,country:i===0?'日本':countries[i%12],style:i%7,skill:i===0?48:38+(i*37%60),reaction:.10+(i*13%16)/100,weak:i%3-1,tech:i%4,rival:i===0?1:((i+16)%299)+1,elo:i===0?950:950+(i*41%650),wins:0,losses:0,titles:0,results:[]}));}
 function fresh(){return {version:3,season:1,week:1,rng:39273,players:roster(),event:null,match:null,history:[],meetings:[],bestRank:300,champions:[]};}
 function load(raw){if(!raw)return fresh();const d=typeof raw==='string'?JSON.parse(raw):raw;if(d.version!==3||!Number.isSafeInteger(d.season)||d.season<1||!Number.isSafeInteger(d.week)||d.week<1||!Array.isArray(d.players)||d.players.length!==300||!Number.isSafeInteger(d.rng))throw Error('ツアー保存形式');for(let i=0;i<300;i++){const p=d.players[i];if(p.id!==i||!Number.isFinite(p.elo)||!Array.isArray(p.results)||p.results.length>100||p.results.some(x=>!Number.isFinite(x.points)||x.points<0||!Number.isSafeInteger(x.week)))throw Error('ランキング保存値');}if(!Array.isArray(d.history)||d.history.length>120||!Array.isArray(d.meetings)||d.meetings.length>200||!Array.isArray(d.champions)||d.champions.length>100)throw Error('ツアー履歴');if(d.event){const e=d.event;if(!['groups','knockout','repechage'].includes(e.phase)||!Number.isInteger(e.opponent)||e.opponent<1||e.opponent>299||!Array.isArray(e.groups)||e.groups.length!==4||e.groups.some(g=>!Array.isArray(g)||g.length!==4||g.some(id=>!Number.isInteger(id)||id<0||id>299))||!Array.isArray(e.bracket)||!Array.isArray(e.played))throw Error('大会保存値');}return JSON.parse(JSON.stringify(d));}
+const divisions=[
+ ['ブロンズ',0,'#ffac78'],['シルバー',800,'#d3e4ff'],['ゴールド',1600,'#ffda57'],
+ ['ダイヤ',2500,'#67eeff'],['エリート',3500,'#72ffc2'],['レジェンド',4500,'#c49aff'],
+ ['マスター',5500,'#ff86aa'],['プロ',6400,'#fff4bb']
+];
+// Preserve the v3 numeric save field so older tournament checkpoints remain readable.
+const rp=p=>Math.max(0,Math.round((p.elo-950)*10));
+function division(p){
+ const score=rp(p);
+ let i=0;
+ while(i+1<divisions.length&&score>=divisions[i+1][1])i++;
+ const [name,min,color]=divisions[i],next=divisions[i+1];
+ return {i,name,color,score,next:next?.[0],left:next?next[1]-score:0,progress:next?(score-min)/(next[1]-min):1};
+}
 function create(raw){let s=load(raw);
 const random=()=>{let x=s.rng|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.rng=x>>>0;return s.rng/4294967296;};
 const points=p=>p.results.filter(x=>s.week-x.week<52).reduce((a,b)=>a+b.points,0);
-const ranking=()=>s.players.slice().sort((a,b)=>b.elo-a.elo||points(b)-points(a)||a.id-b.id);
+const ranking=()=>s.players.slice().sort((a,b)=>rp(b)-rp(a)||b.elo-a.elo||points(b)-points(a)||a.id-b.id);
 const rank=()=>ranking().findIndex(p=>p.id===0)+1;
 function award(id,n){if(n>0)s.players[id].results.push({week:s.week,points:Math.round(n)});s.players[id].results=s.players[id].results.filter(x=>s.week-x.week<52).slice(-60);}
-function result(a,b,winner){const p=s.players[a],q=s.players[b],won=winner===a;p.wins+=won?1:0;p.losses+=won?0:1;q.wins+=won?0:1;q.losses+=won?1:0;const expected=1/(1+10**((q.elo-p.elo)/400)),delta=18*((won?1:0)-expected);p.elo+=delta;q.elo-=delta;return winner;}
+function result(a,b,winner){const p=s.players[a],q=s.players[b],won=winner===a;p.wins+=won?1:0;p.losses+=won?0:1;q.wins+=won?0:1;q.losses+=won?1:0;
+ const win=won?p:q,lose=won?q:p;
+ const gap=Math.max(-1,Math.min(1,(rp(lose)-rp(win))/1600));
+ const gain=Math.round(100+gap*45);
+ const loss=Math.round([0,35,55,75,90,100,110,120][division(lose).i]*(1+gap*.4));
+ // CPU-only fixtures transfer equal points to avoid inflating the entire field.
+ const transfer=Math.min(rp(lose),gain);
+ const human=a===0||b===0;
+ win.elo=950+(rp(win)+(human?gain:transfer))/10;
+ lose.elo=950+Math.max(0,rp(lose)-(human?loss:transfer))/10;
+ return winner;}
 function cpu(a,b){const p=s.players[a],q=s.players[b],strength=(p.skill-q.skill)/65+(p.elo-q.elo)/650+(p.style===(q.style+1)%7?.13:0);return result(a,b,random()<1/(1+Math.exp(-strength))?a:b);}
 function shuffle(values){for(let i=values.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[values[i],values[j]]=[values[j],values[i]];}return values;}
 function background(){
@@ -83,5 +107,5 @@ return {get state(){return s},ranking,rank,points,choose,ensure,submit,profile,e
 }
 // This brain accepts delayed, post-impact observations only. No player input or hidden future path.
 function brain(profile){let seen=0,last=null,repeat=0;return {observe(observation){if(!observation||![observation.x,observation.vx,observation.spin].every(Number.isFinite))return;const lane=observation.x<-.23?-1:observation.x>.23?1:0;repeat=last===lane?Math.min(8,repeat+1):0;last=lane;seen++;},aimBias(){return seen>=3?last*.035*repeat:0;},accuracy(x,pressure){return .025+pressure*.22+(Math.abs(x-profile.weak*.45)<.25?.09:0)-Math.min(.04,repeat*.006);},get observations(){return seen;}};}
-const api={create,load,fresh,styles,calendar,brain};if(typeof module==='object'&&module.exports)module.exports=api;else root.TableCareer=Object.freeze(api);
+const api={division,divisions,create,load,fresh,styles,calendar,brain};if(typeof module==='object'&&module.exports)module.exports=api;else root.TableCareer=Object.freeze(api);
 })(globalThis);

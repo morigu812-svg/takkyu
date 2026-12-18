@@ -238,7 +238,7 @@
 #careerRankOverlay .crest{overflow:visible}
 .crest .glint,.crest .spark,.crest .halo,.crest .bolt{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- #careerRankOverlay :is(.roadHero,button[aria-pressed=true]) .crest{--run:running}
+ #careerRankOverlay :is(.roadHero,button[aria-pressed=true]) .crest,#menu[data-cup=yes] .duelSide .crest{--run:running}
  .crest :is(.glint,.spark,.halo,.bolt,.crestWing,.crestTop,.crestGem,.crestBall,.crestBat,.crestStars){animation-play-state:var(--run,paused)!important;transform-box:fill-box;transform-origin:center}
  .crest .glint{animation:crestFlash 4s ease-in-out infinite}
  .crest.t1 .crestBall{animation:crestBounce 3s infinite}
@@ -269,6 +269,39 @@
  @keyframes crestSpark{0%,65%,100%{opacity:0;transform:translateY(12px) scale(.1)}27%{opacity:1;transform:translateY(-5px) scale(1.12) rotate(90deg)}60%{opacity:0;transform:translateY(-29px) scale(.32) rotate(180deg)}}
  @keyframes crestHalo{0%,100%{opacity:0;transform:scale(.6)}30%{opacity:.85}75%{opacity:0;transform:scale(1.4)}}
  @keyframes crestTwinkle{50%{transform:scale(1.1);opacity:.48}}
+}
+#menu[data-view=settings][data-cup=yes]{
+ background:repeating-conic-gradient(from -4deg at 50% 46%,#9be6ff12 0deg 8deg,transparent 8deg 18deg),radial-gradient(ellipse at 50% 46%,#459eff,#1553b5 52%,#081950 100%);
+}
+#menu[data-view=settings][data-cup=yes] .panel{width:min(96%,960px);height:min(96%,760px);padding:clamp(7px,2vmin,18px);background:none;border:0;box-shadow:none;grid-template-rows:auto minmax(0,1fr);gap:12px}
+#menu[data-cup=yes][data-view=settings] .menuHero{border:none;display:grid;grid-template-columns:1fr auto 1fr;padding:0;gap:4px}
+#menu[data-cup=yes][data-view=settings] .menuHero:after{display:none}
+#menu[data-cup=yes][data-view=settings] #menuHeading{font-size:clamp(21px,4.3vmin,40px);text-shadow:0 3px #051536,2px 0 #051536,-2px 0 #051536}
+#menu[data-cup=yes] #menuBack,#menu[data-cup=yes] #careerPanel .rankButton{justify-self:start;background:linear-gradient(#479fff,#1459c9);color:white;border:2px solid #061839;border-radius:11px;box-shadow:inset 0 3px #ffffff47,0 3px #041234;font-weight:900;text-shadow:0 2px #08153c}
+#menu[data-cup=yes] #settingsFields{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;overflow:auto;touch-action:pan-y;padding:5px;box-sizing:border-box}
+#menu[data-cup=yes] #settingsFields>label:first-child{order:2;align-self:center;flex-direction:row;align-items:center;padding:3px 6px 3px 14px;background:#091f52bb;border:2px solid #143065;border-radius:12px;color:white;font-weight:800;gap:14px}
+#menu[data-cup=yes] #settingsFields #hitView{min-height:34px;width:auto;padding:4px 9px;background:#1b4b99}
+#menu[data-cup=yes] #careerPanel{margin:auto 0;flex:none;padding:4px 0 8px;overflow:visible;background:transparent;border:0;text-align:center;color:white}
+#menu[data-cup=yes] #careerPanel h2{font-weight:1000;font-size:clamp(16px,3.4vmin,32px);margin:0 0 14px;text-shadow:0 3px #051737}
+#careerPanel .duel{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duel:after{content:'VS';position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-10deg);color:#fff175;font:italic 1000 clamp(28px,6vmin,58px)/1 system-ui;-webkit-text-stroke:2px #081335;text-shadow:0 4px #081335}
+.duelSide{display:grid;justify-items:center;align-content:center;gap:5px;padding:12px 4px;background:linear-gradient(145deg,#41bdff,#1262da 56%,#132f84);border:3px solid #06173d;border-radius:20px 6px 20px 6px;box-shadow:inset 0 5px #ffffff40,inset 0 -6px #001c5c55,0 5px #05143a;text-shadow:0 2px 2px #001134}
+.duelSide:last-child{background:linear-gradient(215deg,#ff8464,#d32d64 55%,#671d65);border-radius:6px 20px 6px 20px}
+.duelSide svg{width:min(84%,25vmin,210px);filter:drop-shadow(0 4px 0 #030e364f);overflow:visible}
+.duelSide strong{font-size:clamp(14px,2.6vmin,23px);font-weight:950;max-width:95%;overflow-wrap:anywhere}
+.duelSide small{font-size:clamp(11px,1.8vmin,16px);font-weight:800}
+.duelSide b{background:#06183ecf;border-radius:8px;padding:5px 8px;color:var(--rank);font-size:clamp(11px,2.1vmin,18px)}
+#menu[data-cup=yes] #careerPanel .rankButton{width:auto;margin:17px auto 0;padding:9px 18px}
+#menu[data-cup=yes] #playSettings #start{width:min(90%,480px);margin:0 auto 9px;min-height:54px;border-radius:14px;background:linear-gradient(#fff386,#ffcf26 46%,#ffad0a 48%,#ffcc21);border:3px solid #071635;box-shadow:inset 0 4px #fff7ad,inset 0 -5px #ed8706,0 5px #05143a;font-weight:1000;color:#221337;font-size:clamp(19px,3.4vmin,30px)}
+#menu[data-cup=yes] #start:active{transform:translateY(3px)}
+@media(max-height:530px){
+ #menu[data-view=settings][data-cup=yes] .panel{height:100%;gap:4px}
+ #menu[data-cup=yes] #careerPanel h2{margin-bottom:6px}
+ .duelSide{grid-template-columns:35% 1fr;padding:7px 8px;gap:3px}
+ .duelSide svg{grid-row:1/4;width:90%;align-self:center}
+ #menu[data-cup=yes] #careerPanel .rankButton{margin-top:9px;min-height:34px;padding:5px 10px}
+ #menu[data-cup=yes] #playSettings #start{min-height:42px;padding:5px}
+ #menu[data-cup=yes] #settingsFields{gap:2px}
 }
 </style><dialog id="pinEditor" aria-labelledby="pinHeading"><h2 id="pinHeading">試合で使うピンズ</h2><p>上の枠を選び、下からピンズをタップ。選択済みなら位置を入れ替えます。</p><section id="pinSlots"></section><section id="pinAll"></section><footer><button id="pinReset">初期配置</button><button id="pinCancel">キャンセル</button><button id="pinSave">保存</button></footer></dialog><div id="court"></div><div id="pinDock" hidden><div id="pinTray" hidden></div><button id="pinToggle" type="button" aria-label="ピンズ" aria-controls="pinTray" aria-expanded="false"></button></div><div id="myPin" class="pinPop" hidden></div><div id="theirPin" class="pinPop" role="status" hidden></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
@@ -791,9 +824,34 @@ async function restoreCareer(){
  if(!active){syncPracticeMenu();if(careerRankRequested)openCareerRanks();}careerRankRequested=false;
 }
 let careerRankRequested=false;
-function careerPanel(){let box=$('careerPanel');if(!box){box=document.createElement('section');box.id='careerPanel';$('tourRoad').after(box);}box.hidden=$('mode').value!=='worldTour';if(box.hidden)return;if(careerRestoring){box.textContent='読み込み中…';return;}const e=career.ensure(),op=career.state.players[e.opponent];saveCareer();let h=box.querySelector('h2');if(!h){box.replaceChildren();h=document.createElement('h2');box.append(h);}h.textContent='次の試合：'+careerMatchName(e);const p=box.querySelector('p')||document.createElement('p');p.textContent='対戦相手：'+op.name+'（'+op.country+'）・'+TableCareer.division(op).name;if(!p.parentNode)box.append(p);const rankButton=box.querySelector('.rankButton')||document.createElement('button');rankButton.type='button';rankButton.className='rankButton';const d=TableCareer.division(career.state.players[0]);
- rankButton.style.setProperty('--rank',d.color);
- rankButton.textContent=d.name+'　'+d.score+' RP ｜ 世界 '+career.rank()+'位 ›';rankButton.onclick=openCareerRanks;if(!rankButton.parentNode)box.append(rankButton);box.querySelector('.careerPlay')?.remove();}
+function careerPanel(){
+ let box=$('careerPanel');
+ if(!box){box=document.createElement('section');box.id='careerPanel';$('tourRoad').after(box)}
+ box.hidden=$('mode').value!=='worldTour';
+ $('menu').dataset.cup=box.hidden?'no':'yes';
+ if(box.hidden)return;
+ if(careerRestoring){box.textContent='読み込み中…';return}
+ const e=career.ensure(),op=career.state.players[e.opponent],me=career.state.players[0];
+ saveCareer();
+ const heading=document.createElement('h2'),duel=document.createElement('div');
+ heading.textContent=careerMatchName(e);
+ duel.className='duel';
+ for(const player of [me,op]){
+  const rank=TableCareer.division(player),card=document.createElement('div');
+  card.className='duelSide';card.style.setProperty('--rank',rank.color);
+  card.innerHTML=divisionBadge(rank.i,player===me?'homeTeam':'awayTeam');
+  const name=document.createElement('strong'),country=document.createElement('small'),score=document.createElement('b');
+  name.textContent=player===me?'あなた':player.name;
+  country.textContent=player.country;
+  score.textContent=rank.name+'　'+rank.score+' RP';
+  card.append(name,country,score);duel.append(card);
+ }
+ const button=document.createElement('button');
+ button.type='button';button.className='rankButton';
+ button.textContent='世界 '+career.rank()+'位　ランク詳細 ›';
+ button.onclick=openCareerRanks;
+ box.replaceChildren(heading,duel,button);
+}
 function careerMatchName(e){return e.name+'・'+(e.phase==='groups'?'予選リーグ 第'+(e.played.length+1)+'戦':e.phase==='repechage'?'敗者復活戦':e.bracket.length===8?'準々決勝':e.bracket.length===4?'準決勝':'決勝');}
 function divisionBadge(i,slot='rail'){
  const [light,mid,dark,gem]=[

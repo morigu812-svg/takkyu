@@ -1010,7 +1010,7 @@ function sampleRemote(s){
 }
 function renderRemote(now,dt){
  if(!remoteSamples.length)return;
- const delay=clamp(remoteInterval*1.15+remoteJitter*1.7+5,24,95);
+ const delay=clamp(remoteInterval*.8+remoteJitter*1.6+2,12,80);
  const ideal=now-remoteClockOffset-delay;
  remoteRenderStamp=remoteRenderStamp===null?ideal:Math.max(remoteRenderStamp,Math.min(ideal,remoteRenderStamp+dt*1120));
  while(remoteSamples.length>2&&remoteSamples[1].stamp<=remoteRenderStamp)remoteSamples.shift();
@@ -1026,23 +1026,67 @@ function renderRemote(now,dt){
   if(remoteDelta.lengthSq()>.12*.12)remoteDelta.setLength(.12);
   onlineCpuTarget.add(remoteDelta);
  }
- const mix=1-Math.exp(-dt*38);
+ const mix=1-Math.exp(-dt*65);
  cpu.position.lerp(onlineCpuTarget,mix);cpu.quaternion.slerp(onlineRemoteRotation,mix);
 }
-// 利用者指定：ロビーと接続準備はHTTPS、対戦はWebRTC DataChannel。WebSocketは使わない。
-function transportPeer(){return httpPeer();}
+// 利用者指定：初回接続後は対応ロビーと対戦にWebRTC DataChannelを使用。WebSocketは使わない。
+function transportPeer(){return lobbyPeer();}
 if(window.GameTutorial?.training)startTutorial();
-function directMatch(match,token,emit,fail){
+function directMatch(match,token,emit,fail,bridge){
  const side=match.side,other=1-side;
  const abort=new AbortController();let motion,tx=0,rx=0,fast=false,poseTime=false;
  let node,link,heartbeat,nextPoint,closed=false,ready=false,lastSeen=performance.now();
  let point=0,shot=0,serverSide=0,turn=0,score=[0,0],paused=false;
  const deadline=setTimeout(()=>fail('対戦相手につながりませんでした。時間をおいてもう一度試してください。'),90000);
+ let syncTimer,relayed=false,awaitingSync=false,recovering=false,lastAnchor=null;
+ const relayTimer=match.rtcRelay?setTimeout(()=>{if(!ready&&!closed)requestRelay()},13000):null;
+ function requestRelay(){
+  if(closed||relayed)return;
+  if(match.rtcRelay&&bridge.send({type:'useRelay'}))return;
+  fail('接続できませんでした。中継が利用できないため、回線を確認してください。');
+ }
+ function switchRelay(){
+  if(closed||relayed)return;
+  relayed=true;awaitingSync=true;fast=false;clearTimeout(relayTimer);
+  clearTimeout(nextPoint);clearInterval(heartbeat);abort.abort();node?.close();
+  syncTimer=setTimeout(()=>fail('中継の応答がありません。'),12000);
+  send({type:'sync',physics:P.PHYSICS_VERSION,side,point,score:score.slice()});
+ }
+ function receiveRelay(m){
+  if(!relayed||closed||!m)return;
+  if(awaitingSync){
+   if(m.type!=='sync'||m.side!==other||m.physics!==P.PHYSICS_VERSION||
+      !Array.isArray(m.score)||m.score.length!==2||!m.score.every(n=>Number.isSafeInteger(n)&&n>=0)||
+      !Number.isSafeInteger(m.point)||Math.abs(m.point-point)>1)return;
+   if(m.score.some((n,i)=>Math.abs(n-score[i])>1))return fail('スコアの同期に失敗しました。');
+   clearTimeout(syncTimer);awaitingSync=false;recovering=false;lastSeen=performance.now();
+   clearTimeout(deadline);
+   if(!ready){ready=true;emit(match)}
+   // Retain only confirmed points. Replay an interrupted rally from serve.
+   score=score.map((n,i)=>Math.min(n,m.score[i]));
+   point=Math.max(point,m.point);advance();startHeartbeat();say('中継に接続しました',1);
+   return;
+  }
+  receive(m);
+ }
+ function startHeartbeat(){
+  clearInterval(heartbeat);
+  heartbeat=setInterval(()=>{
+   const age=performance.now()-lastSeen;
+   if(age>20000)return fail('相手との接続が切れました。');
+   if(age>3500&&!recovering){
+    recovering=true;say('再接続中…',20);
+    if(!relayed&&match.rtcRelay)bridge.send({type:'useRelay'});
+   }
+   send({type:'ping',time:performance.now()});
+  },1000);
+ }
  function stop(){
-  if(closed)return;closed=true;clearTimeout(deadline);abort.abort();
+  if(closed)return;closed=true;clearTimeout(syncTimer);clearTimeout(relayTimer);clearTimeout(deadline);abort.abort();
   clearInterval(heartbeat);clearTimeout(nextPoint);motion?.close();link?.close();node?.close();
  }
  function send(m){
+  if(!closed&&relayed)return bridge.send({type:'relay',packet:m});
   if(!closed&&link?.readyState==='open')link.send(JSON.stringify(m));
  }
  function state(extra={}){
@@ -1052,6 +1096,8 @@ function directMatch(match,token,emit,fail){
  }
  function end(m,source){
   if(paused||m.point!==point||m.shot!==shot||source!==turn||![0,1].includes(m.winner))return;
+  if(!lastAnchor)return;
+  m={...m,...P.traceFlight(T,lastAnchor).terminal};
   paused=true;
   if(!m.letPoint)score[m.winner]++;
   const done=Math.max(...score)>=11&&Math.abs(score[0]-score[1])>=2;
@@ -1059,19 +1105,19 @@ function directMatch(match,token,emit,fail){
   if(!done&&side===0)nextPoint=setTimeout(()=>{send({type:'next',point});advance()},1100);
  }
  function advance(){
-  point++;shot=0;paused=false;
+  point++;shot=0;paused=false;lastAnchor=null;
   const total=score[0]+score[1];
   turn=serverSide=(Math.min(...score)>=10?total-20:Math.floor(total/2))%2;
   state();
  }
  const vector=(v,n=3)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<10000);
  function strike(m,source){
-  if(paused||source!==turn||m.point!==point||m.shot!==shot+1||![m.p,m.v,m.spin].every(x=>vector(x)))return;
+  if(paused||source!==turn||m.point!==point||m.shot!==shot+1||![m.p,m.v,m.spin].every(x=>vector(x))||Math.hypot(...m.v)>100||Math.hypot(...m.spin)>1500||Math.abs(m.p[0])>3||Math.abs(m.p[2])>3.8||Math.abs(m.p[1])>2)return;
   shot++;turn=1-source;
-  state({anchor:{last:source,p:m.p,v:m.v,spin:m.spin,serve:shot===1}});
+  lastAnchor={last:source,p:m.p,v:m.v,spin:m.spin,serve:shot===1};state({anchor:lastAnchor});
  }
  function local(m){
-  if(!ready||closed)return;
+  if(!ready||closed||awaitingSync||recovering)return;
   if(m.type==='input'){
    if(paused)return;
    if(fast&&motion?.readyState==='open'){
@@ -1080,7 +1126,7 @@ function directMatch(match,token,emit,fail){
     packet[0]=point;packet[1]=++tx;packet.set(m.input.pose,2);packet.set(m.input.q,5);
     if(poseTime)packet[9]=performance.now();
     motion.send(packet.buffer);
-   }else if(link.bufferedAmount<256)send({type:'bat',point,pose:m.input.pose,q:m.input.q,...(poseTime?{stamp:performance.now()}:null)});
+   }else if(relayed||link.bufferedAmount<256)send({type:'bat',point,pose:m.input.pose,q:m.input.q,...(poseTime?{stamp:performance.now()}:null)});
   }else if(m.type==='hit'&&turn===side&&!paused){
    const world=t=>[side?-t.x:t.x,t.y,side?-t.z:t.z];
    const msg={type:'shot',point,shot:shot+1,p:world(p),v:world(v),spin:world(spin)};
@@ -1093,13 +1139,11 @@ function directMatch(match,token,emit,fail){
  function receive(m){
   if(closed||!m||typeof m!=='object')return;
   lastSeen=performance.now();
+  if(recovering){recovering=false;resetRemoteMotion();say('接続が戻りました',.7)}
   if(!ready){
    if(m.type!=='ready'||m.physics!==P.PHYSICS_VERSION||m.side!==other)return fail('対戦相手とバージョンが違います。');
    fast=m.motion===1;poseTime=m.poseTime===1;onlineRtt=40;ready=true;clearTimeout(deadline);abort.abort();emit(match);state();send({type:"ping",time:performance.now()});
-   heartbeat=setInterval(()=>{
-    if(performance.now()-lastSeen>15000)return fail('相手との接続が切れました。');
-    send({type:'ping',time:performance.now()});
-   },2500);return;
+   clearTimeout(relayTimer);startHeartbeat();return;
   }
   if(m.type==='ping')send({type:'pong',time:m.time});
   if(m.type==='pong'&&Number.isFinite(m.time)){const measured=clamp(performance.now()-m.time,1,1000);onlineRtt=onlineRtt*.72+measured*.28;}
@@ -1114,7 +1158,7 @@ function directMatch(match,token,emit,fail){
   if(!closed&&!motion&&c.label==='motion'){
    motion=c;c.binaryType='arraybuffer';
    c.onmessage=e=>{
-    if(closed||!ready||paused||!(e.data instanceof ArrayBuffer)||![36,40].includes(e.data.byteLength))return;
+    if(closed||relayed||!ready||paused||!(e.data instanceof ArrayBuffer)||![36,40].includes(e.data.byteLength))return;
     const data=new Float32Array(e.data);
     if(data[0]!==point||!Number.isSafeInteger(data[1])||data[1]<=rx||!data.every(Number.isFinite))return;
     rx=data[1];
@@ -1124,9 +1168,9 @@ function directMatch(match,token,emit,fail){
   }
   if(closed||link||c.label!=='tt'){c.close();return}
   link=c;
-  c.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>8000)return;let msg;try{msg=JSON.parse(e.data)}catch{return}receive(msg)};
+  c.onmessage=e=>{if(relayed||typeof e.data!=='string'||e.data.length>8000)return;let msg;try{msg=JSON.parse(e.data)}catch{return}receive(msg)};
   c.onopen=()=>send({type:'ready',side,motion:1,poseTime:1,physics:P.PHYSICS_VERSION});
-  c.onclose=c.onerror=()=>{if(!closed)fail('相手との接続が切れました。')};
+  c.onclose=c.onerror=()=>{if(!closed&&!relayed)requestRelay()};
  }
  async function negotiate(){
   if(!match.room||!globalThis.RTCPeerConnection)throw Error('RTC');
@@ -1135,7 +1179,7 @@ function directMatch(match,token,emit,fail){
   const key=await crypto.subtle.importKey('raw',await digest('tt-key-v2-'),'AES-GCM',false,['encrypt','decrypt']);
   if(closed)return;
   node=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-  node.onconnectionstatechange=()=>{if(!closed&&node.connectionState==='failed')fail('対戦相手につながりませんでした。もう一度試してください。')};
+  node.onconnectionstatechange=()=>{if(!closed&&node.connectionState==='failed')requestRelay()};
   let box=null;
   async function publish(description){
    await node.setLocalDescription(description);
@@ -1143,7 +1187,7 @@ function directMatch(match,token,emit,fail){
     const timer=setTimeout(resolve,4000);
     node.onicegatheringstatechange=()=>{if(node.iceGatheringState==='complete'){clearTimeout(timer);resolve()}};
    });
-   if(closed)return;
+   if(closed||relayed)return;
    const iv=crypto.getRandomValues(new Uint8Array(12));
    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(String(side))},key,enc.encode(JSON.stringify(node.localDescription)));
    box=btoa(String.fromCharCode(...iv,...new Uint8Array(encrypted)));
@@ -1151,13 +1195,18 @@ function directMatch(match,token,emit,fail){
   if(side===0){attach(node.createDataChannel('tt',{ordered:true}));attach(node.createDataChannel('motion',{ordered:false,maxRetransmits:0}));await publish(await node.createOffer())}
   else node.ondatachannel=e=>attach(e.channel);
   let applied=false;
-  while(!closed&&!ready){
+  while(!closed&&!ready&&!relayed){
    let result;
    try{
+    if(bridge.signal){
+     result=await bridge.signal(box,match.room);
+     if(result?.error)return requestRelay();
+    }else{
     const res=await fetch(httpOnlineUrl+'/api/signal',{method:'POST',headers:{'Content-Type':'text/plain'},cache:'no-store',credentials:'omit',signal:abort.signal,body:JSON.stringify({token,room:match.room,box})});
     if(res.ok)result=await res.json();else if([400,409,410].includes(res.status))return fail('対戦ルームの有効期限が切れました。');
-   }catch{if(closed||ready)return}
-   if(closed||ready)return;
+    }
+   }catch{if(closed||ready||relayed)return}
+   if(closed||ready||relayed)return;
    if(result?.box&&!applied){
     const raw=Uint8Array.from(atob(result.box),c=>c.charCodeAt(0));
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:enc.encode(String(other))},key,raw.slice(12));
@@ -1168,19 +1217,72 @@ function directMatch(match,token,emit,fail){
     await publish(await node.createAnswer());continue;
    }
    if(applied&&result)return;
-   await new Promise(resolve=>setTimeout(resolve,result?400:1200));
+   await new Promise(resolve=>setTimeout(resolve,result?180:850));
   }
  }
- negotiate().catch(()=>{if(!closed&&!ready)fail('対戦の準備ができませんでした。もう一度試してください。')});
- return {stop,local};
+ negotiate().catch(()=>{if(!closed&&!ready)requestRelay()});
+ return {stop,local,switchRelay,receiveRelay,relaying:()=>relayed,stalled:()=>recovering||awaitingSync};
 }
-function httpPeer(){
+function lobbyPeer(){
  const peer={readyState:0,onopen:null,onmessage:null,onclose:null,onerror:null},queue=[];let token=null,timer=null,busy=false,closed=false,controller=null,direct=null;
  async function post(path,data,timeout=15000){const abort=new AbortController();controller=abort;const t=setTimeout(()=>abort.abort(),timeout);try{const res=await fetch(httpOnlineUrl+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(data),signal:abort.signal,cache:'no-store',credentials:'omit'});if(!res.ok)throw Error('HTTP '+res.status);const d=await res.json();if(!d.ok)throw Error('invalid response');return d}finally{clearTimeout(t);if(controller===abort)controller=null}}
 
+ // The first offer/answer is the only HTTPS bootstrap on an RTC-capable lobby.
+ let lobbyPC,lobby,keep,signalId=0;
+ const pending=new Map();
+ function viaLobby(m){
+  if(lobby?.readyState!=='open')return false;
+  if(m.type==='relay'&&m.packet?.type==='bat'&&lobby.bufferedAmount>512)return false;
+  lobby.send(JSON.stringify(m));return true;
+ }
+ function signalRTC(box,room){
+  return new Promise(resolve=>{
+   const id=++signalId;
+   const timer=setTimeout(()=>{pending.delete(id);resolve(null)},2200);
+   pending.set(id,m=>{clearTimeout(timer);pending.delete(id);resolve(m)});
+   viaLobby({type:'signal',room,box,id});
+  });
+ }
+ async function startLobby(){
+  const pc=lobbyPC=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  const c=pc.createDataChannel('lobby');
+  await pc.setLocalDescription(await pc.createOffer());
+  if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{
+   const timer=setTimeout(resolve,1800);
+   pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);resolve()}};
+  });
+  if(closed)return;
+  const data=await post('/api/rtc',{token,offer:pc.localDescription.sdp},8500);
+  c.onopen=()=>c.send(JSON.stringify({type:'bind'}));
+  await pc.setRemoteDescription({type:'answer',sdp:data.answer});
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error('RTC lobby timeout')),6000);
+   c.onclose=()=>{
+    clearTimeout(timer);
+    if(!lobby)return reject(Error('RTC lobby closed'));
+    clearInterval(keep);lobby=null;
+    if(!closed&&(!direct||direct.relaying()&&!onlineState?.done))peer.close();
+   };
+   c.onmessage=e=>{
+    if(closed||lobbyPC!==pc)return;
+    let m;try{m=JSON.parse(e.data)}catch{return}
+    if(m.type==='bound'){
+     lobby=c;clearTimeout(timer);keep=setInterval(()=>viaLobby({type:'keep'}),8000);resolve();return;
+    }
+    if(m.type==='signal'){pending.get(m.id)?.(m);return}
+    if(m.type==='useRelay'){direct?.switchRelay();return}
+    if(m.type==='relay'){direct?.receiveRelay(m.packet);return}
+    if(m.type==='opponent_left'&&direct){if(direct.relaying()&&!onlineState?.done)peer.close();return}
+    dispatch([m]);
+   };
+  });
+ }
  function emit(m){if(!closed)peer.onmessage?.({data:JSON.stringify(m)})}
  function release(){
-  if(token)fetch(httpOnlineUrl+'/api/close',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token}),keepalive:true,credentials:'omit'}).catch(()=>{});
+  clearInterval(keep);
+  const rtc=lobby; lobby=null;
+  if(lobbyPC){lobbyPC.onconnectionstatechange=null;lobbyPC.close();lobbyPC=null}
+  if(token&&!rtc)fetch(httpOnlineUrl+'/api/close',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token}),keepalive:true,credentials:'omit'}).catch(()=>{});
   token=null;
  }
  function dispatch(events){
@@ -1189,17 +1291,17 @@ function httpPeer(){
 
    if(m.type==='matched'){
     clearTimeout(timer);onlineLabel('対戦相手につないでいます…');
-    direct=directMatch(m,token,event=>{if(event.type==='matched'){release();onlineLabel('');}emit(event)},message=>{
+    direct=directMatch(m,token,event=>{if(event.type==='matched'){if(!m.rtcRelay)release();onlineLabel('');}emit(event)},message=>{
      if(closed)return;
      if(onlineActive&&onlineState?.done){direct.stop();return}
      if(onlineActive)returnToMenu();else onlineLeave();
      onlineLabel(message);
-    });return;
+    },{send:viaLobby,signal:lobby?signalRTC:null});return;
    }
    if(m.type!=='state'&&m.type!=='hit_rejected')emit(m);
   }
  }
- function schedule(ms){clearTimeout(timer);if(!closed&&!direct)timer=setTimeout(poll,ms)}
+ function schedule(ms){clearTimeout(timer);if(!closed&&!direct&&!lobby)timer=setTimeout(poll,ms)}
  async function poll(){
   if(closed||direct||busy||!token)return;
   busy=true;
@@ -1207,15 +1309,22 @@ function httpPeer(){
   catch(e){if(!closed){peer.onerror?.(e);peer.close()}}
   finally{busy=false;schedule(queue.length?0:1200)}
  }
+ peer.stalled=()=>direct?.stalled();
  peer.motionInput=m=>{if(!closed)direct?.local(m)};
  peer.send=raw=>{
   if(closed)return;
   const m=JSON.parse(raw);
   if(direct)direct.local(m);
+  else if(lobby)viaLobby(m);
   else if(queue.length<20){queue.push(m);schedule(0)}
  };
  peer.close=()=>{if(closed)return;closed=true;peer.readyState=3;clearTimeout(timer);direct?.stop();controller?.abort();release();peer.onclose?.()};
- Promise.resolve().then(async()=>{try{const d=await post('/api/connect',{},65000);if(closed)return;if(typeof d.token!=='string')throw Error('token');token=d.token;peer.readyState=1;peer.onopen?.();dispatch(d.events);schedule(0)}catch(e){if(!closed){peer.onerror?.(e);peer.close()}}});
+ Promise.resolve().then(async()=>{try{const d=await post('/api/connect',{},65000);if(closed)return;if(typeof d.token!=='string')throw Error('token');token=d.token;
+ if(d.rtc&&globalThis.RTCPeerConnection){
+  try{await startLobby()}catch{lobbyPC?.close();lobbyPC=null}
+ }
+ if(closed)return;
+ peer.readyState=1;peer.onopen?.();dispatch(d.events);schedule(0)}catch(e){if(!closed){peer.onerror?.(e);peer.close()}}});
  return peer;
 }let onlineVisitor=readLocal('tt.online.visitor',null);if(!onlineVisitor){onlineVisitor=globalThis.crypto?.randomUUID?.()||('guest_'+Math.random().toString(36).slice(2));saveLocal('tt.online.visitor',onlineVisitor)}
 // Only the explicitly opened online lobby registers a nickname and connection.
@@ -1347,6 +1456,7 @@ function onlineFinish(winner,reason,letPoint=false){
  if(last===1||onlineShot===0){finishShotLog(winner,reason);onlineEndLogged=true;say(reason,.85);onlineSend({type:'flight_end',winner,reason,letPoint,pointId:onlinePoint,shotId:onlineShot});}
 }
 function onlineFrame(now,dt){
+ if(onlineSocket?.stalled?.()){onlineAcc=0;return}
  const s=onlineState;if(replaying||feedPaused&&s?.done)return;
  // Same fixed steps, real blade and physics as the original normal play.
  onlineEnsureRackets();

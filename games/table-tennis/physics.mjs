@@ -148,34 +148,37 @@ const smooth01=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 export function receiveHeight(target,p,v,incoming,bounces,serving,spin=null){
  const base=bladeHeight(target.z);
  const remaining=(serving?2:1)-bounces;
- if(!incoming||v.z<=.05||remaining>1)return {height:base,low:0};
+ if(!incoming||v.z<=.05)return {height:base,low:0};
+ // Track height independently of lateral aim, then lead the bounce near contact.
+ const current=clamp(p.y,.194,.84);
+ const predicted=remaining>1?current:arrivalHeight(target,p,v,remaining,spin,current);
+ const height=clamp(predicted,.194,.84);
+ return {height,low:smooth01((.32-height)/.11)};
+}
+function arrivalHeight(target,p,v,remaining,spin,current){
  const sx=spin?.x||0,sy=spin?.y||0;
  let x=p.x,y=p.y,z=p.z,vx=v.x,vy=v.y,vz=v.z,delay=0;
  const ay=-9.8-sx*vz*.022;
  // Anticipate the last legal bounce without advancing the actual ball.
  if(remaining===1){
   const disc=vy*vy-2*ay*(y-BALL_RADIUS);
-  if(disc<0||ay>=-.01)return {height:base,low:0};
+  if(disc<0||ay>=-.01)return current;
   delay=(-vy-Math.sqrt(disc))/ay;
   z+=vz*delay;
   x+=vx*delay+.011*sy*vz*delay*delay;
-  if(delay<0||delay>.42||z<=0||z>1.39||Math.abs(x)>.782)return {height:base,low:0};
+  if(delay<0||delay>.42||z<=0||z>1.39||Math.abs(x)>.782)return current;
   y=BALL_RADIUS;vy=-(vy+ay*delay)*TABLE_RESTITUTION;
-  vx+=.022*sy*vz*delay+sy*.012;vz+=clamp(sx*.022,-.65,.65);
+  vz+=clamp(sx*.022,-.65,.65);
  }
- if(vz<=.05||z<=0)return {height:base,low:0};
+ if(vz<=.05||z<=0)return current;
  const t=(target.z-BALL_RADIUS-z)/vz;
- if(t<-.035||t+delay>.42)return {height:base,low:0};
+ if(t<-.035||t+delay>.42)return current;
  const time=Math.max(0,t);
- x+=vx*time+.011*sy*vz*time*time;
+
  y+=vy*time-.5*(9.8+sx*vz*.022)*time*time;
- if(y<.025)return {height:base,low:0};
- const align=1-smooth01((Math.abs(x-target.x)-.24)/.42);
- const weight=align*(1-smooth01((t+delay-.24)/.18))*smooth01((t+.035)/.035);
- const up=clamp(y-base-.055,0,.36)*weight;
- const low=smooth01((base-.055-y)/.12)*weight;
- const down=Math.min(Math.max(0,base-.194),.12)*low;
- return {height:base+up-down,low};
+ if(y<.025)return current;
+ const lead=(1-smooth01((t+delay-.11)/.24))*smooth01((t+.035)/.035);
+ return lerp(current,clamp(y,.194,.84),lead);
 }
 export function humanPaddleStep(T,bat,target,p,v,phase,incoming,bounces,serving,swing,recent,dt,bounds,spin=null){
  const flight=phase==='flight';
@@ -184,7 +187,12 @@ export function humanPaddleStep(T,bat,target,p,v,phase,incoming,bounces,serving,
  const follow=1-Math.exp(-dt*130);
  bat.position.x=lerp(bat.position.x,target.x,follow);bat.position.z=lerp(bat.position.z,target.z,follow);
  if(phase==='toss')bat.position.y=lerp(bat.position.y,target.y,follow);
- else {const yDelta=(receive.height-bat.position.y)*(1-Math.exp(-dt*26));bat.position.y+=clamp(yDelta,-2.4*dt,2.4*dt);}
+ else {
+  const tracking=flight&&incoming&&v.z>.05;
+  const limit=(tracking?5.5:2.4)*dt;
+  const yDelta=(receive.height-bat.position.y)*(1-Math.exp(-dt*(tracking?58:26)));
+  bat.position.y+=clamp(yDelta,-limit,limit);
+ }
  const low=receive.low;
  const yaw=clamp(recent?swing.x*.10:0,-.42,.42)*(1-low*.65),pitch=clamp(recent?swing.y*.07:0,-.28,.28)*(1-low*.85);
  bat.rotation.y+=(yaw-bat.rotation.y)*Math.min(1,dt*22);

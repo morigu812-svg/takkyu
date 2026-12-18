@@ -88,7 +88,7 @@
 }
 #depthReadout{position:absolute;pointer-events:none;left:max(8px,env(safe-area-inset-left));top:55%;transform:translateY(-50%);background:#061829bf;border-radius:12px;color:white;text-align:center;padding:7px 5px;font:bold 12px system-ui}
 #depthTrack{position:relative;margin:8px auto;width:3px;height:clamp(76px,25vh,208px);background:#ffffff55;border-radius:4px}
-#depthTrack:before{content:"";position:absolute;left:-5px;top:55.92%;width:13px;border-top:2px solid white}
+#depthTrack:before{content:"";position:absolute;left:-5px;top:var(--table-edge,40.9%);width:13px;border-top:2px solid white}
 #depthBat,#depthBall{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);border-radius:6px}
 #depthBat{width:25px;height:5px;background:#42f7ef;box-shadow:0 0 0 1px #093040}
 #depthBall{width:9px;height:9px;background:#ffb239;border:1px solid white}
@@ -147,7 +147,8 @@
 #result{background:radial-gradient(ellipse at center,#081730de,#040819a1)}
 #resultDetail{color:#cdf8ff}
 @media(max-width:540px){#hud{left:6px;right:6px}#hud #back{padding:5px 9px;font-size:13px;flex:none}#modeLabel:not(:empty){max-width:32%;padding:5px}#score:not(:empty){font-size:clamp(16px,5vw,24px);padding-inline:13px}}
-</style><div id="court"></div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><button id="back">設定</button><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
+#rearCue{position:absolute;bottom:5px;transform:translateX(-50%);pointer-events:none;color:#66fff7;background:#06182de0;border-top:2px solid currentColor;padding:2px 8px;border-radius:5px;font:bold 14px system-ui}
+</style><div id="court"></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><button id="back">設定</button><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="true">−</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
   <header class="menuHero"><button type="button" id="menuBack" hidden aria-label="メニューに戻る">‹ メニュー</button><button type="button" id="onlineCancel" hidden aria-label="オンラインを閉じる">‹ メニュー</button><h1 id="menuHeading">卓球</h1><svg class="courtArt" aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid meet">
 <defs>
@@ -186,7 +187,7 @@
  </div>
 </div><dialog id="rulesDialog" aria-labelledby="rulesTitle"><h2 id="rulesTitle">卓球の遊び方</h2><div id="rulesQuick"><div><b>① ↔</b>ラケットを動かす</div><div><b>② ↗</b>振って打つ</div><div><b>③ ▶</b>ログで見直す</div></div><h3>操作・回転</h3><div class="ruleGrid"><div>↑ 前へ振る<br><b>上回転</b></div><div>↓ 手前へ引く<br><b>下回転</b></div><div>← → 横へ振る<br><b>横回転</b></div></div><p>速く振るほど強打。サーブは固定球を打つ。</p><h3>モード</h3><div class="ruleLines"><span>CPU対戦</span><span>11点先取・10対10から2点差</span><span>ワールドカップ</span><span>世界ランキング・自動保存</span><span>ラリー</span><span>CPUと打ち合う</span><span>球出し</span><span>コース・間隔・苦手克服</span><span>サーブ</span><span>繰り返し練習</span></div><h3>ログ・3Dリプレイ</h3><div class="ruleGrid"><div>ログをタップ<br><b>自動停止・再生</b></div><div>⏮ 最初から<br><b>ラリー全体</b></div><div>× 閉じる<br><b>プレイ再開</b></div></div><p>球種・速度・rpm・成否を確認。黄色い矢印＝回転方向。<br>再生速度：1〜1/40倍／視点切替あり。</p><p>スマッシュ練習：自己最高速度・ランキング。</p><label><input type="checkbox" id="rulesSkip">次から表示しない</label><button id="rulesClose" type="button">閉じる</button></dialog><script>(()=>{const d=document.getElementById("rulesDialog"),s=document.getElementById("rulesSkip");let skip=false;try{skip=localStorage.getItem("tt.rules.hide")==="1"}catch{}s.checked=skip;document.getElementById("rulesOpen").onclick=()=>d.showModal();document.getElementById("rulesClose").onclick=()=>{try{localStorage.setItem("tt.rules.hide",s.checked?"1":"0")}catch{}d.close()};d.addEventListener("cancel",e=>e.preventDefault());})();</script><script src="career.js?v=6"></script><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import * as P from './physics.mjs?v=11';
+import * as P from './physics.mjs?v=12';
 import * as CPU from './cpu.mjs?v=3';
 import {createPointFx} from './point-fx.mjs?v=1';
 import {makePlayers} from './athletes.mjs?v=3';
@@ -481,14 +482,19 @@ function swingNow(){
  const a=inputSamples[i],b=inputSamples[n-1],dt=Math.max(.001,(b.t-a.t)/1000),dx=(b.x-a.x)/dt,dz=(b.z-a.z)/dt,dy=(b.y-a.y)/dt;
  return swingScratch.set(dx,clamp(phase==='toss'?dy:-dz*.85,-4,4),dz);
 }
+const rearLimit=P.PLAYER_REAR_LIMIT,rearCue=$('rearCue');
+$('depthTrack').style.setProperty('--table-edge',1.37/rearLimit*100+'%');
 const depthReadout=$('depthReadout'),depthBat=$('depthBat'),depthBall=$('depthBall');
 function showDepth(q){
  const show=active&&!feedPaused&&!replaying&&phase==='flight'&&player.visible;
  depthReadout.hidden=!show;
+ if(show)projected.copy(player.position).project(camera);
+ rearCue.hidden=!show||projected.y>-.95;
+ if(!rearCue.hidden)rearCue.style.left=clamp(50+50*projected.x,6,94)+'%';
  if(!show)return;
- depthBat.style.top=clamp(player.position.z/2.45,0,1)*100+'%';
- depthBall.hidden=!ball.visible||q.z<0||q.z>2.45;
- if(!depthBall.hidden)depthBall.style.top=q.z/2.45*100+'%';
+ depthBat.style.top=clamp(player.position.z/rearLimit,0,1)*100+'%';
+ depthBall.hidden=!ball.visible||q.z<0||q.z>rearLimit;
+ if(!depthBall.hidden)depthBall.style.top=q.z/rearLimit*100+'%';
 }
 // Touch acts as a relative trackpad. Re-gripping never changes the target.
 let finger=null;
@@ -510,7 +516,11 @@ function dragPaddle(e,r,reset){
   return;
  }
  if(phase!=='flight')return;
- const z=clamp(target.z+dy*2.32/Math.min(r.height*.42,span*.53),PLAYER_NEAR_NET,2.45);
+ // Keep the original touch travel near the table and expand only the rear zone.
+ const pivot=1.52,ratio=(rearLimit-pivot)/(2.45-pivot);
+ const start=target.z<=pivot?target.z:pivot+(target.z-pivot)/ratio;
+ const drag=start+dy*2.32/Math.min(r.height*.42,span*.53);
+ const z=clamp(drag<=pivot?drag:pivot+(drag-pivot)*ratio,PLAYER_NEAR_NET,rearLimit);
  const h=bladeHeight(z),scale=Math.abs(projected.set(1,h,z).project(camera).x);
  const maxX=Math.min(2.45,Math.max(.05,.97/Math.max(.001,scale)-.20));
  target.set(clamp(target.x+dx*3.85/span,-maxX,maxX),h,z);
@@ -522,13 +532,13 @@ function move(e,reset=false){
  else{
  
  mouse.set((e.clientX-r.left)/r.width*2-1,1-2*(e.clientY-r.top)/r.height);
- const service=phase==='ready'||phase==='toss';ray.setFromCamera(mouse,camera);const q=new T.Vector3();if(service){const sp=new T.Plane(new T.Vector3(0,0,1),-1.24);if(!ray.ray.intersectPlane(sp,q))return;if(!serveInputAnchor||reset){serveInputAnchor={x:q.x,y:q.y,base:target.clone()};}const dx=q.x-serveInputAnchor.x,dy=q.y-serveInputAnchor.y;target.set(clamp(serveInputAnchor.base.x+dx*1.45,-2.45,2.45),clamp(serveInputAnchor.base.y+dy*.22,.34,.68),clamp(serveInputAnchor.base.z-dy*1.45,1.275,2.10))}else{const near=projected.set(0,bladeHeight(2.45),2.45).project(camera).y;const far=projected.set(0,bladeHeight(PLAYER_NEAR_NET),PLAYER_NEAR_NET).project(camera).y;// Match the projected blade to the pointer. Compress only the last
+ const service=phase==='ready'||phase==='toss';ray.setFromCamera(mouse,camera);const q=new T.Vector3();if(service){const sp=new T.Plane(new T.Vector3(0,0,1),-1.24);if(!ray.ray.intersectPlane(sp,q))return;if(!serveInputAnchor||reset){serveInputAnchor={x:q.x,y:q.y,base:target.clone()};}const dx=q.x-serveInputAnchor.x,dy=q.y-serveInputAnchor.y;target.set(clamp(serveInputAnchor.base.x+dx*1.45,-2.45,2.45),clamp(serveInputAnchor.base.y+dy*.22,.34,.68),clamp(serveInputAnchor.base.z-dy*1.45,1.275,2.10))}else{const near=projected.set(0,bladeHeight(rearLimit),rearLimit).project(camera).y;const far=projected.set(0,bladeHeight(PLAYER_NEAR_NET),PLAYER_NEAR_NET).project(camera).y;// Match the projected blade to the pointer. Compress only the last
   // part of the drag near the bottom edge.
   const limit=-.96;
-  const start=far+(near-far)*.62;
+  const start=far+(Math.max(near,limit)-far)*.62;
   if(near<limit&&mouse.y<start)mouse.y=start+(mouse.y-start)*(start-near)/Math.max(.001,start-limit);
   mouse.y=clamp(mouse.y,near,far);
-  let lo=PLAYER_NEAR_NET,hi=2.45;for(let i=0;i<16;i++){const z=(lo+hi)/2;const sy=projected.set(0,bladeHeight(z),z).project(camera).y;if(sy>mouse.y)lo=z;else hi=z}const depth=(lo+hi)/2;plane.constant=-bladeHeight(depth);ray.setFromCamera(mouse,camera);if(!ray.ray.intersectPlane(plane,q))return;
+  let lo=PLAYER_NEAR_NET,hi=rearLimit;for(let i=0;i<16;i++){const z=(lo+hi)/2;const sy=projected.set(0,bladeHeight(z),z).project(camera).y;if(sy>mouse.y)lo=z;else hi=z}const depth=(lo+hi)/2;plane.constant=-bladeHeight(depth);ray.setFromCamera(mouse,camera);if(!ray.ray.intersectPlane(plane,q))return;
   // Inverse projection preserves the pointer/face alignment. Only constrain
   // the outer screen margin so the full blade stays visible in portrait.
   const ndcPerMeter=Math.abs(projected.set(1,bladeHeight(depth),depth).project(camera).x);
@@ -1165,7 +1175,7 @@ function onlineResetPoint(s){
  }else{
   // Keep the normal receive input phase while the remote server holds the ball.
   // In the old idle phase the original pointerdown handler ignored the touch.
-  phase='flight';target.z=clamp(target.z,PLAYER_NEAR_NET,2.45);target.y=bladeHeight(target.z);
+  phase='flight';target.z=clamp(target.z,PLAYER_NEAR_NET,rearLimit);target.y=bladeHeight(target.z);
  }
  resetOnlineBallVisual();onlineEnsureRackets();hud();say('',0);
  if(onlineAwaitServe)$('hint').textContent='相手のサーブを待っています。ラケットは動かせます。';

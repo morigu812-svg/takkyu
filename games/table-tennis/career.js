@@ -29,8 +29,11 @@ function award(id,n){if(n>0)s.players[id].results.push({week:s.week,points:Math.
 function result(a,b,winner){const p=s.players[a],q=s.players[b],won=winner===a;p.wins+=won?1:0;p.losses+=won?0:1;q.wins+=won?0:1;q.losses+=won?1:0;
  const win=won?p:q,lose=won?q:p;
  const gap=Math.max(-1,Math.min(1,(rp(lose)-rp(win))/1600));
- const gain=Math.round(100+gap*45);
- const loss=Math.round([0,35,55,75,90,100,110,120][division(lose).i]*(1+gap*.4));
+ const gain=Math.round(100+gap*(win===s.players[0]&&gap>0?30:45));
+ const baseLoss=[0,35,55,75,90,100,110,120][division(lose).i];
+ const loss=lose===s.players[0]&&gap<0
+  ?Math.round(baseLoss+gap*Math.max(0,baseLoss-70))
+  :Math.round(baseLoss*(1+gap*.4));
  // CPU-only fixtures transfer equal points to avoid inflating the entire field.
  const transfer=Math.min(rp(lose),gain);
  const human=a===0||b===0;

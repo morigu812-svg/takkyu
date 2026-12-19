@@ -529,6 +529,27 @@ export function makePlayers(T,scene){
   return far.root.visible?far.head:null;
  };
 
+ update.portrait=(id,bat,renderer,canvas,right)=>{
+  const actor=make(1,roster[id]),stage=new T.Scene(),camera=new T.OrthographicCamera(-.89,.89,.89,-.89,.1,10);
+  const old=renderer.getViewport(new T.Vector4()),pos=bat.position.clone(),rot=bat.quaternion.clone(),visible=bat.visible,parent=bat.parent;
+  const f=focus.clone(),b=blade.clone(),size=view.clone();
+  try{
+   stage.add(actor.root,bat,new T.HemisphereLight(0xffffff,0xbccaff,2));
+   bat.visible=true;bat.position.set(-.39,.56,-1.5);bat.rotation.set(.2,0,.5);
+   pose(actor,bat,.2,0,new V(0,.6,0),true);
+   const target=actor.root.position.clone();target.y=.16;
+   camera.position.copy(target);camera.position.z+=3;camera.position.x+=right?1:-1;camera.lookAt(target);
+   renderer.getDrawingBufferSize(view);focus.set(10,10,1);blade.set(10,10,1);
+   const side=Math.min(view.x,view.y,512);
+   renderer.setViewport(0,0,side/renderer.getPixelRatio(),side/renderer.getPixelRatio());
+   renderer.render(stage,camera);
+   canvas.getContext('2d').drawImage(renderer.domElement,0,view.y-side,side,side,0,0,512,512);
+  }finally{
+   renderer.setViewport(old);focus.copy(f);blade.copy(b);view.copy(size);
+   parent.add(bat);bat.position.copy(pos);bat.quaternion.copy(rot);bat.visible=visible;bat.updateMatrixWorld(true);
+   actor.root.traverse(o=>o.geometry?.dispose());actor.shade.material.dispose();
+  }
+ };
  update.roster=roster;
  update.select=id=>{
   if(!roster[id])return;

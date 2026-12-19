@@ -1,5 +1,5 @@
 // Shared by the normal browser game and the authoritative online server.
-export const PHYSICS_VERSION=6;
+export const PHYSICS_VERSION=7;
 // Rendered dimensions in metres; shared by both clients and the referee.
 export const BLADE_RADIUS=.18,BLADE_HALF_THICKNESS=.011,BALL_RADIUS=.035;
 export const MIN_PADDLE_HEIGHT=-.40;
@@ -21,7 +21,7 @@ export function solveServe(x,y,z,sx,sy,side){
  }return best;
 }
 // metres per second, measured along the full 3D path
-export const ONLINE_LIMIT=30/3.6-1e-10; // Allow for floating-point rounding.
+export const ONLINE_LIMIT=50/3.6-1e-10; // Allow for floating-point rounding.
 export function capOnline(v){
  if(v.lengthSq()>ONLINE_LIMIT*ONLINE_LIMIT)v.setLength(ONLINE_LIMIT);
 }

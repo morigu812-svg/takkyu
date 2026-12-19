@@ -529,6 +529,33 @@ export function makePlayers(T,scene){
   return far.root.visible?far.head:null;
  };
 
+ // Pose in court coordinates, then move the pair to the presentation area.
+ update.warmup=(id,bat,side)=>{
+  const a=make(1,roster[id]),rig=new T.Group(),look=new V(0,.6,0);
+  focus.set(10,10,1);blade.set(10,10,1);view.set(1000,1000);
+  scene.add(rig);rig.add(a.root,bat);
+  return {
+   tick(t,spacing){
+    const beat=Math.sin(t*9+side*1.4),pump=(1+beat)*.5;
+    const hop=Math.max(0,1-((t-(side<0?2.18:3.18))/.35)**2);
+    const wobble=Math.sin(t*28)*Math.exp(-Math.max(0,t-2.53)*3)*(t>2.53&&side<0?1:0);
+    const stare=side>0&&t>2&&t<2.95;
+    bat.position.set(-.41+.08*beat,.34+.33*pump+.22*hop,-1.52);
+    bat.rotation.set(.12,.1,.48-.85*pump);
+    pose(a,bat,.2,t*1000,look,true);
+    a.head.rotation.y=stare?-.86:-side*.28;
+    a.head.rotation.z=stare?.32:wobble*.42;
+    a.head.rotation.x+=.16*beat;
+    rig.rotation.set(0,-side*.32,.055*beat+.24*wobble+side*.19*hop);
+    rig.position.copy(a.root.position).applyQuaternion(rig.quaternion).negate();
+    rig.position.x+=side*spacing;rig.position.y+=.045*pump+.27*hop;rig.position.z-=4.28;
+   },
+   dispose(){
+    scene.remove(rig);rig.traverse(o=>o.geometry?.dispose());
+    bat.traverse(o=>o.material?.dispose());a.shade.material.dispose();
+   }
+  };
+ };
  update.portrait=(id,bat,renderer,canvas,right)=>{
   const actor=make(1,roster[id]),stage=new T.Scene(),camera=new T.OrthographicCamera(-.89,.89,.89,-.89,.1,10);
   const old=renderer.getViewport(new T.Vector4()),pos=bat.position.clone(),rot=bat.quaternion.clone(),visible=bat.visible,parent=bat.parent;

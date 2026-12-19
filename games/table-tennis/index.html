@@ -1,4 +1,21 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><script src="../../quality-ui.js?v=4" data-game="table-tennis"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>卓球</title><script src="../../tutorial-mode.js?v=3" data-game="table-tennis"></script><script defer src="../../game-report.js?v=feedback2" data-source="mini"></script><script src="../ranking-config.js?v=1"></script><script>globalThis.MINI_GAMES_TABLE_TENNIS_EXTRA_ENDPOINT=globalThis.MINI_GAMES_RANKING_ENDPOINT;globalThis.MINI_GAMES_RANKING_ENDPOINT="https://script.google.com/macros/s/AKfycbwShSqgMpezS4VqcF2Pq5L3oyPQpgENOaE6bkb7w_2fBxqmVzaqB9KKNIF9zAw21A8z/exec";</script><script src="../rankings.js?v=tt-challenge1" data-game="table-tennis"></script><style>
+#result.rated{grid-template-columns:repeat(2,min(46vw,305px));gap:clamp(5px,1.7vh,16px) 8px;pointer-events:auto;overflow:auto;align-content:safe center}
+#result.rated #resultTitle,#result.rated #resultDetail,#rpPanel{grid-column:1/-1}
+#result.rated #resultTitle{font-size:clamp(30px,9vh,80px)}
+#result.rated #resultDetail{font-size:clamp(13px,2.6vh,22px);margin:0}
+#result.rated button{width:100%;margin:0;min-height:40px;padding:8px;font-size:clamp(14px,2.5vh,20px)}
+#rpPanel{position:relative;z-index:1;background:linear-gradient(135deg,#10295bfa,#070f29fa);border:1px solid var(--rank);border-radius:16px;padding:clamp(8px,2vh,20px) 6%;font-size:clamp(13px,min(4vw,3vh),21px);font-variant-numeric:tabular-nums}
+#rpHeader,#rpEnds{display:flex;align-items:center;justify-content:space-between}
+#rpHeader{color:var(--rank)}
+#rpBadge svg{width:2.6em;height:2em;display:block}
+#rpHeader strong{font-size:1.35em;color:white}
+#rpLine{position:relative;height:14px;margin:1em 0 .55em;background:linear-gradient(90deg,var(--rank) var(--at),#25395d var(--at));border-radius:5px}
+#rpLine:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#07163099 0 2px,transparent 2px 10%)}
+#rpDot,#rpOrigin{position:absolute;top:50%;left:var(--at);transform:translate(-50%,-50%) rotate(45deg);width:17px;height:17px;background:white;border:3px solid var(--rank);box-shadow:0 0 14px var(--rank)}
+#rpOrigin{left:var(--old);background:#091637;border:2px solid white;width:11px;height:11px;box-shadow:none}
+#rpEnds{font-size:.78em;color:#cfe4ff}
+#rpTarget{color:var(--rank);margin-top:.55em}
+
 #court.warming{z-index:2147483645;pointer-events:none}
 #battleIntro{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;gap:9vw;padding-top:33vh;overflow:hidden;touch-action:none;background:linear-gradient(180deg,transparent 24%,#07052344 43%,#050722cb),linear-gradient(105deg,#f51b492f,transparent 48%,#049fff30);font:italic 1000 8vmin system-ui;color:white}
 #battleIntro article{--edge:#ff536b;--from:-90vw;--tilt:-3deg;position:relative;width:min(39vw,44vh);aspect-ratio:1/1.08;border:4px solid var(--edge);border-radius:7%;background:radial-gradient(ellipse at center,var(--edge),#110e2ecc 72%);box-shadow:0 0 0 4px #080c24,0 0 32px var(--edge);text-align:center;animation:cardSlide 5s both}
@@ -373,7 +390,11 @@
 #nameRows button{display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere;padding:8px 12px}
 #nameRows b{flex:none;color:#85fff3}
 #roomTitle{overflow-wrap:anywhere}
-</style><dialog id="pinEditor" aria-labelledby="pinHeading"><h2 id="pinHeading">試合で使うピンズ</h2><p>上の枠を選び、下からピンズをタップ。選択済みなら位置を入れ替えます。</p><section id="pinSlots"></section><section id="pinAll"></section><footer><button id="pinReset">初期配置</button><button id="pinCancel">キャンセル</button><button id="pinSave">保存</button></footer></dialog><div id="court"></div><div id="pinDock" hidden><div id="pinTray" hidden></div><button id="pinToggle" type="button" aria-label="ピンズ" aria-controls="pinTray" aria-expanded="false"></button></div><div id="myPin" class="pinPop" hidden></div><div id="theirPin" class="pinPop" role="status" hidden></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" class="collapsed" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="false">+</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
+</style><dialog id="pinEditor" aria-labelledby="pinHeading"><h2 id="pinHeading">試合で使うピンズ</h2><p>上の枠を選び、下からピンズをタップ。選択済みなら位置を入れ替えます。</p><section id="pinSlots"></section><section id="pinAll"></section><footer><button id="pinReset">初期配置</button><button id="pinCancel">キャンセル</button><button id="pinSave">保存</button></footer></dialog><div id="court"></div><div id="pinDock" hidden><div id="pinTray" hidden></div><button id="pinToggle" type="button" aria-label="ピンズ" aria-controls="pinTray" aria-expanded="false"></button></div><div id="myPin" class="pinPop" hidden></div><div id="theirPin" class="pinPop" role="status" hidden></div><div id="rearCue" hidden aria-hidden="true">▼</div><div id="depthReadout" hidden>↑ 前<div id="depthTrack"><i id="depthBat"></i><i id="depthBall"></i></div>↓ 後</div><div id="pauseNotice" hidden role="status">⏸ 一時停止中</div><div id="tourBanner" hidden></div><div id="tutorialArrow" hidden>↑</div><section id="tutorialUI" hidden><div class="tip"><strong id="tutorialTitle">まずは1球！</strong><p id="tutorialText">ラケットを指で動かし、黄色い矢印の方向へ振ろう。</p><button id="tutorialLaunch" type="button">球を出す</button><button id="tutorialDone" hidden type="button">ゲームを始める</button><button id="tutorialSkip" type="button">スキップ</button></div></section><div id="hud"><div id="matchTools"><button id="back">設定</button><label id="hitSwitchLabel">当たり判定<input type="checkbox" role="switch" id="hitSwitch"></label></div><div id="score"></div><div id="modeLabel"></div></div><div id="athleteNames" hidden></div><div id="msg"></div><div id="smashRank" hidden><small id="challengeBestLabel">自己ベスト</small><strong id="smashBest">—</strong><small id="challengeLast"></small><span id="smashRankSlot" data-mini-rank-slot=""></span></div><button id="feedPause" hidden aria-pressed="false">⏸ 球出し一時停止</button><aside id="shotLog" class="collapsed" hidden><header>打球ログ <button id="logToggle" type="button" aria-expanded="false">+</button></header><div id="reviewHint" style="padding:5px 10px;font-size:10px;color:#c4d6e7">ログをタップ → 自動停止・3D再生</div><div id="weakInfo" hidden></div><button id="replayOpen" hidden>最新の球を3D再生</button><div id="shotLogList"></div></aside><div id="replayControls" hidden><strong>3Dリプレイ</strong><span id="replaySpin" style="color:#ffe36d;font-size:13px;font-weight:bold">回転：0 rpm</span><button id="replayPlay">▶ 再生</button><button id="replayRestart">⏮ 最初から</button><select id="replayRate" aria-label="再生速度"><option value=".025">0.025倍（1/40）</option><option value=".05">0.05倍（1/20）</option><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5" selected>0.5倍</option><option value="1">等速</option></select><select id="replayCamera" aria-label="カメラ"><option value="normal">通常</option><option value="side">横・全身</option><option value="front">選手正面</option><option value="top">真上</option><option value="follow">ボール追跡</option></select><button id="replayClose">閉じる</button></div><div id="hint"></div><div id="result" hidden><div id="resultTitle"></div><div id="resultDetail"></div><section id="rpPanel" hidden aria-label="ランクポイント">
+<div id="rpHeader"><span id="rpBadge"></span><strong id="rpValue"></strong><span id="rpChange"></span></div>
+<div id="rpLine"><span id="rpOrigin"></span><span id="rpDot"></span></div>
+<div id="rpEnds"><span id="rpLow"></span><span id="rpHigh"></span></div>
+<div id="rpTarget"></div></section><button id="resultNext" hidden>次の試合へ</button><button id="resultBack" hidden>戻る</button></div><div id="menu" data-view="home">
  <div class="panel">
   <header class="menuHero"><button type="button" id="menuBack" hidden aria-label="メニューに戻る">‹ メニュー</button><button type="button" id="onlineCancel" hidden aria-label="オンラインを閉じる">‹ メニュー</button><h1 id="menuHeading">卓球</h1><svg class="courtArt" aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid meet">
 <defs>
@@ -781,7 +802,7 @@ function say(s,t=.8){$('msg').textContent=s;notice=t}function hud(){if(onlineAct
 // Lower the real blade, not an invisible hitbox, when a reachable low ball approaches.
 function lowReceiveStance(){if(phase!=='flight'||last!==1||v.z<=0||bounces<(serving?2:1)||p.z<=0)return 0;const t=clamp((target.z-.04-p.z)/Math.max(.1,v.z),0,.16);const y=p.y+v.y*t-4.9*t*t;const dx=Math.abs(p.x+v.x*t-target.x);return clamp((.26-y)/.16,0,1)*clamp(1-Math.max(0,dx-.18)/.32,0,1)*clamp(1-Math.max(0,Math.abs(p.z-target.z)-.22)/.55,0,1)}
 function serveVelocity(side,desiredSpin=null){P.serveShot(p,v,spin,side,desiredSpin)}
-let netRecovery=0,netRoll=0,machineHits=0;function clearResult(){ $("resultNext").hidden=true; $('result').hidden=true;$('resultBack').hidden=true;pointFx.hide();}
+let netRecovery=0,netRoll=0,machineHits=0;function clearResult(){++rpRun;$('rpPanel').hidden=true;$('result').classList.remove('rated'); $("resultNext").hidden=true; $('result').hidden=true;$('resultBack').hidden=true;pointFx.hide();}
 function dismissPoint(e){
  if($('pinDock').contains(e.target))return;
  if(!$('pinTray').hidden)pinMenu(false);
@@ -1394,11 +1415,45 @@ function openCareerRanks(){
  const current=rail.children[d.i];
  rail.scrollLeft=current.offsetLeft-(rail.clientWidth-current.offsetWidth)/2;
 }
+let rpRun=0;
+function showRating(before,after){
+ const run=++rpRun,panel=$('rpPanel'),rows=TableCareer.divisions;
+ const diff=after.score-before.score;
+ panel.hidden=false;$('result').classList.add('rated');
+ $('rpChange').textContent=(diff>0?'+':'')+diff+' RP';
+ $('rpChange').style.color=diff<0?'#ff938d':'#7fffd7';
+ const start=performance.now(),skip=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let current=-1,lo,hi;
+ function draw(now){
+  if(run!==rpRun||panel.hidden)return;
+  const t=skip||!diff?1:Math.max(0,Math.min(1,(now-start-320)/1400));
+  const score=Math.round(before.score+diff*t*t*(3-2*t));
+  const rank=TableCareer.division({elo:950+score/10});
+  if(current!==rank.i){
+   current=rank.i;
+   lo=rows[current][1];
+   hi=rows[current+1]?.[1]??lo+Math.max(1000,Math.ceil((Math.max(before.score,after.score)-lo)/500)*500);
+   panel.style.setProperty('--rank',rank.color);
+   panel.style.setProperty('--old',Math.min(100,Math.max(0,(before.score-lo)*100/(hi-lo)))+'%');
+   $('rpOrigin').hidden=before.score<lo||before.score>hi;
+   $('rpBadge').innerHTML=divisionBadge(current,'matchResult');
+   $('rpLow').textContent=rank.name+' '+lo;
+   $('rpHigh').textContent=(rank.next||'')+' '+hi+' RP';
+   if(current!==before.i&&!skip)$('rpBadge').animate?.([{transform:'scale(.6)'},{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:550});
+  }
+  panel.style.setProperty('--at',(score-lo)*100/(hi-lo)+'%');
+  $('rpValue').textContent=score+' RP';
+  const change=current>before.i?'昇格！ ':current<before.i?'降格　':'';
+  $('rpTarget').textContent=change+(rank.next?rank.next+'まで あと '+rank.left+' RP':'最高ランク・プロ');
+  if(t<1)requestAnimationFrame(draw);
+ }
+ draw(start);
+}
 function finishCareer(winner){if(freeProfile){$('resultDetail').textContent+=' ｜ '+freeProfile.name+'・練習（RP変動なし）';$('resultNext').hidden=false;$('resultNext').textContent='再戦';$('resultNext').onclick=()=>$('start').click();return}const oldRank=career.rank(),before=TableCareer.division(career.state.players[0]);
  career.submit(winner===0);saveCareer(true);
- const e=career.state.event,rank=career.rank(),d=TableCareer.division(career.state.players[0]),delta=d.score-before.score;
- const change=d.i>before.i?'昇格！ ':d.i<before.i?'降格　':'';
- $('resultDetail').textContent+=' ｜ 世界 '+oldRank+'位 → '+rank+'位 ｜ '+change+d.name+' '+d.score+' RP（'+(delta>0?'+':'')+delta+'）'+(d.next?' ｜ '+d.next+'まで '+d.left+' RP':' ｜ 最高ランク');
+ const e=career.state.event,rank=career.rank(),d=TableCareer.division(career.state.players[0]);
+ $('resultDetail').textContent=points.join(' : ')+' ｜ 世界 '+oldRank+'位 → '+rank+'位';
+ showRating(before,d);
  $('resultNext').hidden=false;$('resultNext').textContent=e?'次の対戦へ':'次の大会へ';$('resultNext').onclick=()=>{if(e){resumeRequested=true;$('start').click()}else returnToMenu()};if(!e&&winner===0)window.MiniQuality?.event('champion',1,{tier:3});}
 const stages=[{name:"地区予選",opponent:"安定型",city:"大阪",level:0,goal:1,speed:4.4,move:.92,react:1.12,attack:.30,style:"中央を狙う安定派",color:0x4c9ac6},{name:"都道府県大会",opponent:"鉄壁の守備",city:"東京",level:1,goal:1,speed:5.2,move:1.2,react:1.05,attack:.18,style:"粘り強いカットと深い返球",color:0x55b7a4},{name:"全国大会",opponent:"回転の魔術師",city:"名古屋",level:1,goal:2,speed:6.2,move:1.05,react:.95,attack:.65,style:"強い横回転と下回転",color:0xa378d6},{name:"国際大会",opponent:"電光石火",city:"シンガポール",level:2,goal:2,speed:7.1,move:1.12,react:.90,attack:.90,style:"速攻と左右の打ち分け",color:0xe98548},{name:"世界選手権",opponent:"世界王者",city:"パリ",level:2,goal:3,speed:8.0,move:1.24,react:.85,attack:.78,style:"回転・速攻・守備を使い分ける",color:0xf2c65d}];let tourStreak=0,tourRally=0,tourLongest=0,tourBestStreak=0;let cachedTourProfile=null;function tourProfile(){return worldTourActive?(cachedTourProfile||(cachedTourProfile=career.profile())):tournamentActive?stages[tournamentStage]:null}
 function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
